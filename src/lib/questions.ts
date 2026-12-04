@@ -204,7 +204,7 @@ export function generateExam(index: Bm25Index, style: ExamStyle, opts: GenOption
   }
   const byTopic = new Map<string, Chunk[]>();
   for (const c of chunks) byTopic.set(c.topic, [...(byTopic.get(c.topic) ?? []), c]);
-  const topics = [...byTopic.keys()].filter((t) => (byTopic.get(t)?.length ?? 0) >= 2 || byTopic.get(t)![0].text.length > 200);
+  const topics = [...byTopic.keys()].filter((t) => byTopic.get(t)![0].docTitle !== t).filter((t) => (byTopic.get(t)?.length ?? 0) >= 2 || byTopic.get(t)![0].text.length > 200);
   const essays: Question[] = [];
   const usedT = new Set<string>();
   for (let i = 0; i < nEssay; i++) {

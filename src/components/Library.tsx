@@ -37,7 +37,7 @@ export function Library() {
 
   const lectures = docs.filter((d) => !d.isExam);
   const pages = lectures.reduce((a, d) => a + d.pages.length, 0);
-  const topics = new Set(index.chunks.map((c) => c.topic)).size;
+  const topics = new Set(index.chunks.filter((c) => c.topic !== c.docTitle).map((c) => c.topic)).size;
 
   return (
     <section className="view">

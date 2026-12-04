@@ -42,7 +42,7 @@ export default function App() {
     () =>
       docs
         .filter((d) => !d.isExam)
-        .map((doc) => ({ doc, topics: [...new Set(index.chunks.filter((c) => c.docId === doc.id).map((c) => c.topic))] })),
+        .map((doc) => ({ doc, topics: [...new Set(index.chunks.filter((c) => c.docId === doc.id && c.topic !== doc.title).map((c) => c.topic))] })),
     [docs, index],
   );
   const stats = useMemo(() => topicStats(topicsByDoc.flatMap((x) => x.topics), progress.attempts), [topicsByDoc, progress.attempts]);

@@ -98,7 +98,7 @@ export function Ask() {
                 <div className="answer-meta">
                   <span>{item.a.mode === 'llm' ? t.ask_llm_note : t.ask_offline_note}</span>
                   <span className="meter" title={t.ask_confidence}>
-                    {t.ask_confidence} <i style={{ width: `${Math.round(item.a.confidence * 100)}%` }} />
+                    {t.ask_confidence} <span className="track"><i style={{ width: `${Math.round(item.a.confidence * 100)}%` }} /></span>
                   </span>
                   <button className="link" disabled={saved} onClick={() => save(item)}>{saved ? t.ask_saved : t.ask_save_card}</button>
                 </div>

@@ -57,7 +57,7 @@ export function ExamView() {
     }));
     setSheet({ ...sheet, results });
     setAdded(missed.length);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0 });
   }
 
   if (!index.chunks.length)
@@ -158,7 +158,7 @@ export function ExamView() {
 }
 
 function cardFront(q: Question) {
-  return q.type === 'mcq' ? q.prompt + '\n' + q.options!.map((o, i) => `${'ABCD'[i]}. ${o}`).join('   ') : q.prompt;
+  return q.type === 'mcq' ? q.prompt + '\n' + q.options!.map((o, i) => `${'ABCD'[i]}. ${o}`).join('\n') : q.prompt;
 }
 function cardBack(q: Question, t: ReturnType<typeof useApp>['t']) {
   if (q.type === 'mcq') return `${'ABCD'[q.answerIndex!]}. ${q.options![q.answerIndex!]} — ${q.source.snippet}`;

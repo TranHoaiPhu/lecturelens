@@ -17,7 +17,8 @@ export function SourceDrawer({ c, onClose }: { c: Citation; onClose: () => void 
       const bytes = await docsApi.bytes(c.docId);
       if (!live || !bytes || !canvas.current) return;
       setHasPdf(true);
-      const w = Math.min(520, canvas.current.parentElement!.clientWidth);
+      const drawer = canvas.current.closest('.drawer') as HTMLElement | null;
+      const w = Math.max(240, Math.min(540, (drawer?.clientWidth ?? 600) - 58));
       await renderPdfPage(bytes, c.page, canvas.current, w);
     })().catch(() => setHasPdf(false));
     return () => { live = false; };

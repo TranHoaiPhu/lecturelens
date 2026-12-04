@@ -128,8 +128,8 @@ h3 { font-size: 13px; font-weight: 600; letter-spacing: 0.06em; text-transform: 
 .cite:hover { background: var(--accent); color: var(--accent-ink); }
 .answer-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 12.5px; color: var(--ink-3); margin-top: 14px; }
 .meter { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
-.meter::after { content: ''; }
-.meter i { display: inline-block; height: 4px; background: var(--accent); border-radius: 2px; max-width: 60px; box-shadow: 0 0 0 1px var(--rule); }
+.meter .track { display: inline-block; width: 64px; height: 4px; background: var(--rule); border-radius: 2px; overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--accent); }
 .answer-none .answer-body { color: var(--ink-2); font-style: italic; }
 .sources { margin-top: 22px; display: flex; flex-direction: column; gap: 12px; }
 .quote { margin: 0; padding: 14px 16px 12px; background: var(--surface); border: 1px solid var(--rule); border-radius: var(--radius); }
