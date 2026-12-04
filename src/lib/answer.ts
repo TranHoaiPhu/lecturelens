@@ -13,54 +13,89 @@ function cite(n: number, c: Chunk, start = c.start, end = c.end, snippet = c.tex
   return { n, chunkId: c.id, docId: c.docId, docName: c.docName, page: c.page, topic: c.topic, snippet, start, end };
 }
 
+const CX_INTENT = /(độ phức tạp|phức tạp|complexity|big.?o|bao lâu|tốn bao nhiêu|nhanh hay chậm)/i;
 const DEF_RE = /\b(là gì|là sao|nghĩa là|định nghĩa|what is|define)\b/i;
 
 export function answerOffline(index: Bm25Index, question: string): Answer {
-  const hits = index.search(question, 6);
+  const hits: Hit[] = index.search(question, 6);
   if (!hits.length) return notFound([], 0);
   const best = Math.max(...hits.map((h) => index.coverage(question, h.chunk)));
   if (best < MIN_COVERAGE) return notFound(hits, best);
 
   const qTerms = new Set(terms(question));
+  // If the question names a section ("... của sắp xếp trộn"), answer from that section.
+  const qWords = new Set(terms(question).filter((t) => !t.includes('_')));
+  let focus = '';
+  for (const tp of new Set(index.chunks.map((c) => c.topic))) {
+    const tw = terms(tp).filter((t) => !t.includes('_') && !/^\d+$/.test(t));
+    if (tw.length && tw.every((t) => qWords.has(t)) && tw.join(' ').length > focus.length) focus = tp;
+  }
+  if (focus) {
+    const fh = index.search(question, 6, (c) => c.topic === focus);
+    if (fh.length) hits.splice(0, hits.length, ...fh);
+  }
   const wantDef = DEF_RE.test(question);
-  type Cand = { c: Chunk; s: { text: string; start: number; end: number }; score: number };
+  const wantCx = CX_INTENT.test(question);
+  type Cand = { c: Chunk; s: { text: string; start: number; end: number }; score: number; cov: number };
   const cands: Cand[] = [];
+  const topHit = hits[0].score;
   hits.forEach((h, rank) => {
+    // only passages close to the best one: keeps the answer on one subject
+    if (!focus && h.score < topHit * 0.6) return;
+    const topicTerms = new Set(terms(h.chunk.topic));
     for (const s of sentences(h.chunk.text)) {
       const st = terms(s.text);
       let m = 0;
       for (const t of new Set(st)) if (qTerms.has(t)) m += index.idf(t) * (t.includes('_') ? 1.5 : 1);
+      // query words found in the section heading count for the sentence too
+      for (const t of qTerms) if (!st.includes(t) && topicTerms.has(t)) m += 0.5 * index.idf(t);
       if (!m) continue;
+      // how much of the question's information this sentence (in its section) covers
+      const cov = index.coverage(question, { ...h.chunk, text: s.text });
       let score = m / Math.sqrt(8 + st.length) + h.score * 0.08 - rank * 0.05;
       if (wantDef && /\slà\s/.test(s.text)) score *= 1.35;
-      cands.push({ c: h.chunk, s: { text: s.text, start: h.chunk.start + s.start, end: h.chunk.start + s.end }, score });
+      if (wantCx && /O\(/.test(s.text)) score *= 1.6;
+      // fragments split by a page break are poor lead sentences
+      if (!/[.!?:]$/.test(s.text) || !/^[\p{Lu}\d]/u.test(s.text)) score *= 0.75;
+      cands.push({ c: h.chunk, s: { text: s.text, start: h.chunk.start + s.start, end: h.chunk.start + s.end }, score, cov });
     }
   });
-  cands.sort((a, b) => b.score - a.score);
-  const top = cands[0]?.score ?? 0;
-  const picked: Cand[] = [];
-  for (const c of cands) {
+  const bestCov = Math.max(0, ...cands.map((c) => c.cov));
+  const pool = cands.filter((c) => c.cov >= bestCov * 0.6).map((c) => ({ ...c, score: c.score * (0.5 + c.cov) }));
+  pool.sort((a, b) => b.score - a.score);
+  const top = pool[0]?.score ?? 0;
+  let picked: Cand[] = [];
+  for (const c of pool) {
     if (picked.length >= 3) break;
-    if (c.score < top * 0.55) break;
+    if (c.score < top * 0.45) break;
     if (picked.some((p) => p.s.text === c.s.text)) continue;
     picked.push(c);
   }
-  // present in document order so the answer reads naturally
-  picked.sort((a, b) => (a.c.docId + a.c.page.toString().padStart(4, '0') + a.s.start.toString().padStart(6, '0')).localeCompare(b.c.docId + b.c.page.toString().padStart(4, '0') + b.s.start.toString().padStart(6, '0')));
-  // A sentence cut by a page break continues on the next page: cite both pages.
+  // A sentence cut by a page break continues on the next page (or began on the
+  // previous one): include the other fragment and cite both pages.
+  const keyOf = (c: Cand) => `${c.c.docId}:${c.c.page}:${c.s.start}`;
   const extra: Cand[] = [];
   for (const p of picked) {
-    if (/[.!?:]$/.test(p.s.text) || p.s.end !== p.c.end) continue;
-    const next = index.chunks.find((c) => c.docId === p.c.docId && c.page === p.c.page + 1);
-    const first = next && sentences(next.text)[0];
-    if (next && first && next.start <= 1 && !/^\p{Lu}/u.test(first.text)) {
-      extra.push({ c: next, s: { text: first.text, start: next.start + first.start, end: next.start + first.end }, score: p.score });
+    if (!/[.!?:]$/.test(p.s.text) && p.s.end === p.c.end) {
+      const next = index.chunks.find((c) => c.docId === p.c.docId && c.page === p.c.page + 1 && c.start <= 1);
+      const first = next && sentences(next.text)[0];
+      if (next && first && !/^\p{Lu}/u.test(first.text))
+        extra.push({ c: next, s: { text: first.text, start: next.start + first.start, end: next.start + first.end }, score: p.score, cov: p.cov });
+    }
+    if (!/^[\p{Lu}\d]/u.test(p.s.text) && p.s.start === p.c.start && p.c.start <= 1) {
+      const prevs = index.chunks.filter((c) => c.docId === p.c.docId && c.page === p.c.page - 1);
+      const prev = prevs[prevs.length - 1];
+      const ss = prev && sentences(prev.text);
+      const last = ss?.[ss.length - 1];
+      if (prev && last && !/[.!?:]$/.test(last.text))
+        extra.push({ c: prev, s: { text: last.text, start: prev.start + last.start, end: prev.start + last.end }, score: p.score, cov: p.cov });
     }
   }
-  for (const e of extra) {
-    const at = picked.findIndex((p) => p.c.docId === e.c.docId && p.c.page === e.c.page - 1 && p.s.end === p.c.end);
-    picked.splice(at + 1, 0, e);
-  }
+  const seen = new Set<string>();
+  picked = [...picked, ...extra].filter((c) => (seen.has(keyOf(c)) ? false : (seen.add(keyOf(c)), true)));
+  // present in document order so the answer reads naturally
+  const ord = (c: Cand) => `${c.c.docId}|${String(c.c.page).padStart(4, '0')}|${String(c.s.start).padStart(6, '0')}`;
+  picked.sort((a, b) => ord(a).localeCompare(ord(b)));
   const citations: Citation[] = [];
   const parts = picked.map((p) => {
     let n = citations.findIndex((x) => x.chunkId === p.c.id && x.start === p.s.start) + 1;

@@ -83,6 +83,19 @@ describe('retrieval + grounded answers', () => {
     expect(pagesWith).toContain(c.page);
   });
 
+  it('a sentence split across a page break is quoted from both pages', () => {
+    const a = answerOffline(index, 'Cây AVL cân bằng như thế nào?');
+    const pages = a.citations.map((c) => c.page);
+    expect(pages).toContain(2);
+    expect(pages).toContain(3);
+    expect(a.parts.map((p) => p.text).join(' ')).toMatch(/cây AVL dùng các phép quay/);
+  });
+
+  it('answers about a named section stay inside that section', () => {
+    const a = answerOffline(index, 'Độ phức tạp của sắp xếp trộn?');
+    expect(new Set(a.citations.map((c) => c.topic))).toEqual(new Set(['1.4 Sắp xếp trộn']));
+  });
+
   it('refuses questions the documents do not cover', () => {
     for (const q of ['Thủ đô của nước Pháp là gì?', 'Công thức tính đạo hàm của sin x', 'mạng nơ-ron tích chập']) {
       expect(answerOffline(index, q).status).toBe('not_found');
