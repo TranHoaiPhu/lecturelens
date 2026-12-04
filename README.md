@@ -1,0 +1,86 @@
+# LectureLens
+
+**A grounded study agent for Vietnamese university courses.** Students load their own lecture PDFs, slides and past exams. LectureLens answers questions **only from those files**, and every answer cites the exact page. It also writes practice exams in the style of the course's past exams, grades them, maps weak topics, and schedules spaced-repetition review.
+
+**Live demo:** https://tranhoaiphu.github.io/lecturelens/?sample=1. This link opens the bundled sample course. Use the VI/EN toggle to switch the interface language.
+
+![Cited answer](docs/ask.png)
+
+## Why
+
+Vietnamese students study from their lecturer's slides and the department's past exams, not from the open internet. General chatbots answer from the open web, in English-first phrasing, and without pointing back to the course material. That is a problem at exam time: if an answer doesn't match *your* lecturer's slides, it is the wrong answer. LectureLens takes the opposite approach. It retrieves from your files, quotes them word for word, and says "not in your materials" instead of guessing.
+
+## Features
+
+| | |
+|---|---|
+| **Cited Q&A** | BM25 retrieval over your documents (Vietnamese-aware: matches with or without diacritics, and handles two-syllable compounds). Offline answers are *extractive*: each sentence is quoted verbatim with document, page and section. Click a citation to see the rendered PDF page with the sentence highlighted. Off-topic questions are refused. |
+| **Style-matched practice exams** | Learns the course's exam format from an uploaded past exam: question mix, points per question, duration, section names and essay verbs. It then generates a new exam in the same format. Multiple-choice options and true/false statements come from your own sentences. Every question links to its source. |
+| **Grading** | Multiple-choice and true/false answers are graded exactly. Essays are graded by coverage of key ideas (complexity expressions, acronyms, high-IDF compounds), with the ideas you missed highlighted and a model answer quoted from the materials. |
+| **Weak-topic map** | Every lecture section is a tile, coloured by a recency-weighted mastery estimate (a Beta posterior over your exam and review results). "Practise this" builds an exam focused on that section. |
+| **Spaced repetition** | SM-2 scheduling. Missed exam questions go into the deck automatically. You can also build cards from definitions in your materials, or save any answer as a card. |
+| **VI / EN** | Vietnamese-first interface, with a full English translation. |
+| **Private by default** | Everything runs in the browser. Files and progress are stored in IndexedDB and localStorage. There is no server and nothing is uploaded. |
+| **Optional: bring your own Gemini key** | Gemini paraphrases answers using only the numbered passages, and citations that don't match a passage are thrown out. It also transcribes photos of handwritten notes. The key is kept only in your browser. |
+| **Study-aid disclaimer** | Shown on every screen: this is a study aid, can be wrong, and is not for use during exams. |
+
+## Run locally
+
+```bash
+npm install
+npm run dev          # http://localhost:5173/?sample=1
+npm test             # 33 tests: extraction, retrieval, citations, exam style, grading, SM-2, mastery, LLM guard
+npm run build        # static site in dist/
+npm run preview      # serve dist/ on http://localhost:4173
+```
+
+Optional scripts:
+
+```bash
+npm run sample:pdf   # re-render sample-course/src/*.md into public/sample/*.pdf (uses Chrome)
+npm run screenshots  # headless screenshots of the built app (needs `npm run preview` running)
+```
+
+## How it works
+
+```
+PDF ──pdf.js──▶ text lines + glyph sizes ──▶ pages, headings (size ≥ 1.18× body), footers removed
+                                             │
+                                             ▼
+                      chunks (≤70 words, exact offsets, section topic carried across pages)
+                                             │
+                     ┌───────────────────────┼─────────────────────────┐
+                     ▼                       ▼                         ▼
+           BM25 (folded syllables      facts: "X là …" definitions,   past exam ─▶ style profile
+           + bigrams + heading match)  complexity statements O(…)     (mix, points, time, verbs)
+                     │                       │                         │
+          extractive answer +           MCQ / T-F / essay generator ◀──┘
+          coverage-based refusal              │
+                     │                   grading ─▶ mastery per topic ─▶ topic map
+                     ▼                        └──────▶ SM-2 cards ─▶ review
+            citations (doc, page, verbatim span)
+```
+
+- `src/lib/text.ts` handles diacritic folding, stopwords (matched on accented forms, so *lá* "leaf" is kept while the copula *là* is dropped), and sentence spans with exact offsets.
+- `src/lib/search.ts` does chunking, BM25, query coverage and key-phrase extraction (PMI-filtered compounds).
+- `src/lib/answer.ts` builds the extractive answer. It focuses on the section a question names, stitches sentences split across page breaks (citing both pages), runs the LLM prompt and validates its citations.
+- `src/lib/style.ts` learns the exam style; `src/lib/questions.ts` generates and grades questions.
+- `src/lib/srs.ts` holds the SM-2 scheduler, and `src/lib/mastery.ts` the per-topic mastery model.
+- `src/lib/llm.ts` is the pluggable provider interface, with Gemini as the only implementation.
+
+## Sample course
+
+`sample-course/src/` contains four original documents in Vietnamese for *Cấu trúc dữ liệu và giải thuật* (Data Structures and Algorithms), written for this project: three lectures and a sample midterm. `npm run sample:pdf` renders them to the PDFs in `public/sample/`.
+
+## Limitations
+
+- Offline answers quote sentences; they don't synthesise across sections. Bring-your-own-key mode paraphrases but is still restricted to the retrieved passages.
+- Offline essay grading checks coverage of key ideas, not reasoning. Treat it as guidance.
+- Scanned PDFs without a text layer need photo OCR, which requires a Gemini key.
+- Offline retrieval is lexical. English questions about Vietnamese documents only match shared terms such as *quicksort*, *stack* or *FIFO*.
+
+## AI disclosure
+
+LectureLens was built with AI coding assistance (Grok Bot). See [`submission/DEVPOST.md`](submission/DEVPOST.md#ai-tools-used) for the full list.
+
+MIT License.

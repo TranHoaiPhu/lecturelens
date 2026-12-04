@@ -280,3 +280,4 @@ mark { background: var(--mark); color: inherit; padding: 0 1px; border-radius: 2
   .card { padding: 22px 20px; }
   .mobile-disclaimer { display: block; margin-top: 40px; }
 }
+@media (max-width: 900px) { .focus-name { width: 100%; } }
