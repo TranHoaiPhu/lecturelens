@@ -4,6 +4,8 @@
 
 **Live demo:** https://tranhoaiphu.github.io/lecturelens/?sample=1. This link opens the bundled sample course. Use the VI/EN toggle to switch the interface language.
 
+![Home dashboard](docs/home.png)
+
 ![Cited answer](docs/ask.png)
 
 ## Why

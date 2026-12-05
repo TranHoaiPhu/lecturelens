@@ -10,7 +10,7 @@ Deadline: **the Devpost page shows Dec 25, 2026, 5:00 pm EST (Dec 26, 05:00 ICT)
    - Paste the sections from `DEVPOST.md` (inspiration, what it does, how we built it, challenges, accomplishments, what we learned, what's next, and **AI tools used**).
    - "Try it out" links: the live demo and the GitHub repo.
    - Video: the YouTube link.
-   - Image gallery: upload `screenshots/desktop-vi-02-ask.png`, `desktop-vi-03-source-page.png`, `desktop-vi-05-exam.png`, `desktop-vi-06-exam-graded.png`, `desktop-vi-07-topic-map.png`, `desktop-vi-08-review.png` and `mobile-vi-02-ask.png` (3:2 crops look best).
+   - Image gallery: upload `screenshots/desktop-vi-00-onboarding.png`, `desktop-vi-12-home-after-practice.png`, `desktop-vi-03-ask.png`, `desktop-vi-04-source-page.png`, `desktop-vi-08-exam-graded.png`, `desktop-vi-09-progress.png`, `desktop-vi-11-review-answer.png` and `mobile-vi-12-home-after-practice.png` (3:2 crops look best).
    - Built with: react, typescript, vite, pdf.js, bm25, gemini (optional), github-pages.
    - Mark yourself as a first-time hacker if Devpost asks, for Best Beginner.
 5. **Submit** before the cutoff, then re-open the project page and check that all links work.

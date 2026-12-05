@@ -75,12 +75,14 @@ Disclosed as required by the SLAY HACKS rules.
 
 **During development**
 - **Grok Bot** (AI coding assistant) helped write and refactor the TypeScript code, the tests, the CSS, the original Vietnamese sample lecture notes, and drafts of this write-up and the demo script. I directed the product and design, reviewed the output, and tested the app.
+- **Antigravity CLI (`agy`)** with the **modern-web-guidance** plugin did the visual redesign: the Home dashboard with progress rings, the four-tab navigation, the illustrated onboarding and empty states, and the `<dialog>` source viewer. It worked from a design brief based on my research (`submission/DESIGN_BRIEF.md`). Grok Bot reviewed and tested its diff and fixed the layout problems it left.
+- **Image generation** (through Grok Bot) made the original flat illustrations in `public/illustrations/`.
 
 **Inside the product**
 - **No AI model is called by default.** The offline "AI" is classical information retrieval and NLP written for this project: BM25 ranking, extractive answer selection, rule- and extraction-based question generation, keyword- and IDF-based grading, a Bayesian mastery model and SM-2 scheduling.
 - **Optional: Google Gemini API** (default model `gemini-2.5-flash-lite`; the user can change it), called only if the user enters their own API key. It is used for grounded paraphrasing of answers with citation validation, and for OCR of note photos. Requests go directly from the user's browser to Google. LectureLens has no server.
 
-**Libraries:** React, Vite, TypeScript, pdf.js (`pdfjs-dist`), idb-keyval, Vitest, Playwright (screenshots and rendering the sample PDFs), marked (sample PDFs), and the Be Vietnam Pro and Source Serif 4 fonts (SIL OFL, via Fontsource).
+**Libraries:** React, lucide-react (icons), Vite, TypeScript, pdf.js (`pdfjs-dist`), idb-keyval, Vitest, Playwright (screenshots and rendering the sample PDFs), marked (sample PDFs), and the Be Vietnam Pro and Source Serif 4 fonts (SIL OFL, via Fontsource).
 
 **Data:** the sample course was written for this project. No external datasets were used.
 
