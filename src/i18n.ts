@@ -45,6 +45,8 @@ export const PARAM_SCHEMA = {
   rev_def_prompt: [['term', 'string']],
   sem_status_loading: [['pct', 'number']],
   sem_rail_loading: [['pct', 'number']],
+  course_switch_confirm: [['name', 'string']],
+  course_doc_lang: [['code', 'string']],
 } as const satisfies Partial<Record<MessageKey, readonly ParamEntry[]>>;
 
 type ParamKey = keyof typeof PARAM_SCHEMA;

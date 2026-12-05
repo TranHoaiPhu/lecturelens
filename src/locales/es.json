@@ -210,5 +210,22 @@
   "sem_rail_keyword": "Palabras",
   "sem_tooltip": "Modelo multilingüe en el dispositivo (~118 MB, se descarga una vez de Hugging Face y queda en caché; tus documentos nunca salen de tu dispositivo).",
   "sem_match_badge": "Coincidencia semántica",
-  "sem_toggle_label": "Búsqueda semántica en el dispositivo"
+  "sem_toggle_label": "Búsqueda semántica en el dispositivo",
+  "course_picker_title": "O elige un curso de muestra",
+  "course_picker_sub": "Cada curso incluye 3 lecciones y un examen parcial modelo.",
+  "course_meta_bundle": "3 lecciones + examen modelo",
+  "course_switch": "Cambiar curso de muestra",
+  "course_add": "Añadir otro curso",
+  "course_active": "Activo",
+  "course_loading": "Cargando…",
+  "course_dialog_title_switch": "Cambiar curso de muestra",
+  "course_dialog_title_add": "Añadir otro curso",
+  "course_switch_confirm": "¿Cambiar a «{name}»? Se reemplazarán los materiales de muestra actuales y se reiniciará el progreso.",
+  "course_attr_original": "Original de LectureLens",
+  "course_doc_lang": "Documentos en {code}",
+  "set_credits": "Acerca de y créditos",
+  "set_credits_body": "Los cursos internacionales son extractos de Wikipedia bajo licencia CC BY-SA 4.0 (secciones seleccionadas, encabezados renumerados, fórmulas eliminadas). El curso vietnamita de algoritmos y todos los exámenes modelo fueron redactados por el equipo de LectureLens (licencia MIT). No se utiliza MIT OCW.",
+  "set_credits_sources": "Artículos fuente de Wikipedia",
+  "lib_stat_lectures": "lecciones",
+  "lib_stat_exams": "exámenes anteriores"
 }

@@ -210,5 +210,22 @@
   "sem_rail_keyword": "Mots-clés",
   "sem_tooltip": "Modèle multilingue local (~118 Mo, téléchargé une fois depuis Hugging Face puis mis en cache ; vos documents ne quittent jamais votre appareil).",
   "sem_match_badge": "Correspondance sémantique",
-  "sem_toggle_label": "Recherche sémantique locale"
+  "sem_toggle_label": "Recherche sémantique locale",
+  "course_picker_title": "Ou choisissez un cours exemple",
+  "course_picker_sub": "Chaque cours comprend 3 leçons et un examen type.",
+  "course_meta_bundle": "3 leçons + examen type",
+  "course_switch": "Changer de cours exemple",
+  "course_add": "Ajouter un autre cours",
+  "course_active": "Actif",
+  "course_loading": "Chargement…",
+  "course_dialog_title_switch": "Changer de cours exemple",
+  "course_dialog_title_add": "Ajouter un autre cours",
+  "course_switch_confirm": "Passer à « {name} » ? Les documents d'exemple actuels seront remplacés et la progression réinitialisée.",
+  "course_attr_original": "Original LectureLens",
+  "course_doc_lang": "Documents {code}",
+  "set_credits": "À propos et crédits",
+  "set_credits_body": "Les cours d'exemple internationaux sont extraits de Wikipédia sous licence CC BY-SA 4.0 (sections choisies, titres renumérotés, formules retirées). Le cours vietnamien d'algorithmique et tous les examens types ont été rédigés par l'équipe LectureLens (licence MIT). MIT OCW n'est pas utilisé.",
+  "set_credits_sources": "Articles sources Wikipédia",
+  "lib_stat_lectures": "cours",
+  "lib_stat_exams": "anciens examens"
 }

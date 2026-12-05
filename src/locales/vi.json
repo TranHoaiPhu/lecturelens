@@ -210,5 +210,22 @@
   "sem_rail_keyword": "Từ khóa",
   "sem_tooltip": "Mô hình đa ngôn ngữ trên thiết bị (~118 MB, tải một lần từ Hugging Face và lưu đệm; tài liệu không bao giờ rời khỏi thiết bị của bạn).",
   "sem_match_badge": "Khớp ngữ nghĩa",
-  "sem_toggle_label": "Tìm kiếm ngữ nghĩa trên thiết bị"
+  "sem_toggle_label": "Tìm kiếm ngữ nghĩa trên thiết bị",
+  "course_picker_title": "Hoặc chọn một khóa học mẫu",
+  "course_picker_sub": "Mỗi khóa gồm 3 bài giảng và 1 đề thi mẫu để thử ngay.",
+  "course_meta_bundle": "3 bài giảng + 1 đề mẫu",
+  "course_switch": "Đổi khóa học mẫu",
+  "course_add": "Thêm khóa học khác",
+  "course_active": "Đang mở",
+  "course_loading": "Đang tải…",
+  "course_dialog_title_switch": "Đổi khóa học mẫu",
+  "course_dialog_title_add": "Thêm khóa học mẫu",
+  "course_switch_confirm": "Chuyển sang “{name}”? Tài liệu mẫu hiện tại sẽ được thay thế và tiến độ ôn tập sẽ đặt lại.",
+  "course_attr_original": "LectureLens gốc",
+  "course_doc_lang": "Tài liệu {code}",
+  "set_credits": "Giới thiệu & Nguồn tài liệu",
+  "set_credits_body": "Các khóa học mẫu quốc tế được trích từ Wikipedia theo giấy phép CC BY-SA 4.0 (chọn lọc mục, đánh số lại tiêu đề, bỏ mã toán học). Khóa CTDL tiếng Việt và toàn bộ đề thi mẫu do nhóm LectureLens biên soạn (giấy phép MIT). Không sử dụng tài liệu MIT OCW.",
+  "set_credits_sources": "Bài gốc Wikipedia",
+  "lib_stat_lectures": "bài giảng",
+  "lib_stat_exams": "đề thi cũ"
 }

@@ -1,19 +1,32 @@
 import { useId, useState } from 'react';
-import { ChevronDown, Globe, KeyRound, Palette, PlugZap, ShieldCheck, Sparkles, Trash2, WifiOff } from 'lucide-react';
+import { BookOpen, ChevronDown, ExternalLink, Globe, KeyRound, Palette, PlugZap, ShieldCheck, Sparkles, Trash2, WifiOff } from 'lucide-react';
 import { useApp } from '../ctx';
 import { LANGS, LOCALE_INFO, type Lang } from '../i18n';
+import { courseDisplayName, getSampleCourse, SAMPLE_COURSES } from '../courses';
 import { GeminiProvider } from '../lib/llm';
 import { ThemeCards } from './ThemePicker';
 import { AiStatusChip } from './AiStatusChip';
 import { Card } from './ui';
 
 export function SettingsView() {
-  const { t, settings, updateSettings, docsApi, setProgress } = useApp();
+  const { t, lang, settings, updateSettings, docsApi, setProgress } = useApp();
   const [test, setTest] = useState<string | null>(null);
   const langId = useId();
   const keyId = useId();
   const modelId = useId();
   const semanticId = useId();
+
+  function handleLangChange(nextLang: typeof settings.lang) {
+    const course = getSampleCourse(settings.sampleCourseId);
+    if (course) {
+      const known = new Set(Object.values(course.name));
+      if (!settings.courseName || known.has(settings.courseName)) {
+        updateSettings({ lang: nextLang, courseName: courseDisplayName(course, nextLang) });
+        return;
+      }
+    }
+    updateSettings({ lang: nextLang });
+  }
 
   return (
     <section className="view">
@@ -39,7 +52,7 @@ export function SettingsView() {
                 id={langId}
                 className="select-control"
                 value={settings.lang}
-                onChange={(e) => updateSettings({ lang: e.target.value as Lang })}
+                onChange={(e) => handleLangChange(e.target.value as Lang)}
               >
                 {LANGS.map((code) => (
                   <option key={code} value={code} lang={code}>
@@ -192,12 +205,62 @@ export function SettingsView() {
               await docsApi.clearAll();
               setProgress(() => ({ attempts: [], cards: [], exams: [] }));
               localStorage.removeItem('lecturelens.exam.v1');
-              updateSettings({ geminiKey: '', ai: 'offline', courseName: '' });
+              updateSettings({ geminiKey: '', ai: 'offline', courseName: '', sampleCourseId: '' });
             }}
           >
             <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
             {t.set_reset}
           </button>
+        </Card>
+
+        {/* About / Credits */}
+        <Card as="section">
+          <div className="settings-card-head">
+            <span className="settings-icon" aria-hidden="true">
+              <BookOpen size={19} strokeWidth={1.75} />
+            </span>
+            <h2>{t.set_credits}</h2>
+          </div>
+          <p className="privacy-copy">{t.set_credits_body}</p>
+          <ul className="credits-list" role="list">
+            {SAMPLE_COURSES.map((course) => (
+              <li key={course.id} className="credits-item">
+                <div className="credits-item-head">
+                  <span className="credits-name">{courseDisplayName(course, lang)}</span>
+                  <div className="credits-badges">
+                    <span className="lang-badge">{course.lang.toUpperCase()}</span>
+                    <a
+                      href={course.licenseUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="license-chip link-chip"
+                    >
+                      {course.license}
+                      <ExternalLink size={10} strokeWidth={2} aria-hidden="true" />
+                    </a>
+                  </div>
+                </div>
+                <p className="credits-attr">{course.attribution.replace(/\s*\(https?:\/\/[^)]+\)/g, '')}</p>
+                {course.sources.length > 0 && (
+                  <div className="credits-sources">
+                    <span className="credits-sources-label">{t.set_credits_sources}:</span>
+                    {course.sources.map((s) => (
+                      <a
+                        key={s.url}
+                        href={s.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="credits-source-link"
+                      >
+                        {s.title}
+                        <ExternalLink size={11} strokeWidth={2} aria-hidden="true" />
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
         </Card>
       </div>
     </section>

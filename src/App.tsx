@@ -13,6 +13,7 @@ import {
   Ctx,
   resolveNav,
   type AppCtx,
+  type LoadSampleOpts,
   type NavOpts,
   type NavTarget,
   type PendingNav,
@@ -21,6 +22,14 @@ import {
 } from './ctx';
 import { useI18n } from './i18n';
 import { useDocs, useProgress, useSettings, type Progress } from './store';
+import {
+  courseDisplayName,
+  DEFAULT_SAMPLE_COURSE_ID,
+  getSampleCourse,
+  isSampleDoc,
+  resolveSampleParam,
+  SAMPLE_COURSES,
+} from './courses';
 import { buildIndex } from './lib/search';
 import { learnStyle } from './lib/style';
 import { topicStats } from './lib/mastery';
@@ -86,25 +95,86 @@ export default function App() {
   );
   const setProgress = useCallback((f: (p: Progress) => Progress) => setProgressRaw(f), [setProgressRaw]);
 
-  const loadSample = useCallback(async () => {
-    setBusy('sample');
-    try {
-      const manifest = (await (await fetch('./sample/manifest.json')).json()) as { file: string }[];
-      for (const m of manifest) {
-        const bytes = await (await fetch('./sample/' + m.file)).arrayBuffer();
-        const d = await ingestPdf(m.file, bytes, 'sample-' + m.file);
-        await docsApi.add(d, bytes);
-      }
-      updateSettings({ courseName: settings.lang === 'vi' ? 'Cấu trúc dữ liệu và giải thuật' : 'Data Structures and Algorithms' });
-    } finally {
-      setBusy(null);
-    }
-  }, [docsApi, updateSettings, settings.lang]);
+  const loadSample = useCallback(
+    async (courseId = DEFAULT_SAMPLE_COURSE_ID, opts: LoadSampleOpts = {}) => {
+      const course = getSampleCourse(courseId) ?? SAMPLE_COURSES[0];
+      const mode = opts.mode ?? 'replace';
+      const displayName = courseDisplayName(course, settings.lang);
 
-  // ?sample=1 loads the bundled course on first visit (for judges / demo links)
+      if (mode === 'replace' && !opts.skipConfirm) {
+        const hasUserDocs = docs.some((d) => !isSampleDoc(d));
+        const hasProgress = progress.attempts.length > 0 || progress.cards.length > 0 || progress.exams.length > 0;
+        if ((hasUserDocs || hasProgress) && !confirm(t.course_switch_confirm(displayName))) return;
+      }
+
+      setBusy('sample:' + course.id);
+      try {
+        const base = course.dir ? `./sample/${course.dir}/` : './sample/';
+        const manifest = (await (await fetch(base + 'manifest.json')).json()) as { file: string }[];
+        const loaded: { doc: Awaited<ReturnType<typeof ingestPdf>>; bytes: ArrayBuffer }[] = [];
+        for (const m of manifest) {
+          const bytes = await (await fetch(base + m.file)).arrayBuffer();
+          const id = course.id === DEFAULT_SAMPLE_COURSE_ID ? 'sample-' + m.file : `sample-${course.id}-${m.file}`;
+          const d = await ingestPdf(m.file, bytes, id);
+          loaded.push({ doc: { ...d, sampleCourseId: course.id, lang: course.lang }, bytes });
+        }
+
+        if (mode === 'replace') {
+          const oldIds = docs.filter(isSampleDoc).map((d) => d.id);
+          localStorage.removeItem('lecturelens.exam.v1');
+          if (!opts.skipConfirm && (progress.attempts.length > 0 || progress.cards.length > 0 || progress.exams.length > 0)) {
+            setProgress(() => ({ attempts: [], cards: [], exams: [] }));
+          }
+          await docsApi.replace(oldIds, loaded);
+        } else {
+          await docsApi.replace([], loaded);
+        }
+
+        if (mode === 'replace' || !settings.courseName) {
+          updateSettings({ courseName: displayName, sampleCourseId: course.id });
+        } else {
+          updateSettings({ sampleCourseId: course.id });
+        }
+      } finally {
+        setBusy(null);
+      }
+    },
+    [docs, docsApi, progress.attempts.length, progress.cards.length, progress.exams.length, setProgress, settings.courseName, settings.lang, t, updateSettings],
+  );
+
+  // ?sample=1 loads dsa-vi; ?sample=<id> loads that sample course (for judges / demo links)
+  const urlHandled = useRef(false);
   useEffect(() => {
-    if (docsApi.ready && !docs.length && new URLSearchParams(location.search).get('sample') === '1') void loadSample();
+    if (!docsApi.ready || urlHandled.current) return;
+    urlHandled.current = true;
+    const param = new URLSearchParams(location.search).get('sample');
+    const target = resolveSampleParam(param);
+    if (!target) return;
+    const hasUserDocs = docs.some((d) => !isSampleDoc(d));
+    const alreadyLoaded =
+      docs.length > 0 &&
+      (settings.sampleCourseId === target.id ||
+        (!settings.sampleCourseId && target.id === DEFAULT_SAMPLE_COURSE_ID && docs.some((d) => d.id.startsWith('sample-'))));
+    if (!docs.length || (!alreadyLoaded && !hasUserDocs)) {
+      void loadSample(target.id, { mode: 'replace', skipConfirm: true });
+    }
   }, [docsApi.ready]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Keep default sample course name synced with UI language toggle (if not manually edited)
+  const setLang = useCallback(
+    (lang: AppCtx['lang']) => {
+      const course = getSampleCourse(settings.sampleCourseId);
+      if (course) {
+        const knownNames = new Set(Object.values(course.name));
+        if (!settings.courseName || knownNames.has(settings.courseName)) {
+          updateSettings({ lang, courseName: courseDisplayName(course, lang) });
+          return;
+        }
+      }
+      updateSettings({ lang });
+    },
+    [settings.courseName, settings.sampleCourseId, updateSettings],
+  );
 
   useEffect(() => {
     document.documentElement.lang = settings.lang;
@@ -413,7 +483,7 @@ export default function App() {
               <LangPicker
                 ariaLabel={t.set_lang}
                 value={settings.lang}
-                onChange={(lang) => updateSettings({ lang })}
+                onChange={setLang}
               />
             </div>
           </header>

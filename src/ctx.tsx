@@ -4,6 +4,7 @@ import type { Bm25Index } from './lib/search';
 import { extractFacts } from './lib/questions';
 import type { ExamStyle } from './lib/style';
 import type { TopicStat } from './lib/mastery';
+import { detectLang } from './lib/text';
 import type { Citation, DocRec } from './lib/types';
 import type { LlmProvider } from './lib/llm';
 import type { Embedder, EmbedState } from './lib/embedder';
@@ -25,6 +26,11 @@ export interface PendingNav {
   query?: string;
   focusTopic?: string;
   nonce?: number;
+}
+
+export interface LoadSampleOpts {
+  mode?: 'replace' | 'add';
+  skipConfirm?: boolean;
 }
 
 export interface AppCtx {
@@ -51,7 +57,7 @@ export interface AppCtx {
   pending: PendingNav;
   clearPending: () => void;
   openSource: (c: Citation) => void;
-  loadSample: () => Promise<void>;
+  loadSample: (courseId?: string, opts?: LoadSampleOpts) => Promise<void>;
   busy: string | null;
 }
 
@@ -96,26 +102,81 @@ export function sectionNum(topic: string) {
   return /^\s*([\dIVX]+(\.\d+)*)/.exec(topic)?.[1] ?? '';
 }
 
-// Offline BM25 stopword folding supports Vietnamese and English, so suggestions
-// use Vietnamese stems for 'vi' and English/keyword stems for all other UI locales.
+function lcFirstSafe(s: string): string {
+  if (!s || /^(?:[A-Z]{2,}|Newton|Calvin|Bohr|Rutherford|Krebs)/.test(s)) return s;
+  return s[0].toLowerCase() + s.slice(1);
+}
+
+function isEnPlural(term: string): boolean {
+  return /(?:s|ia)$/i.test(term) && !/(?:sis|us|ss|ics|as)$/i.test(term);
+}
+
+function isEsPlural(term: string): boolean {
+  return /^(?:los|las)\b/i.test(term) || (/(?:s)$/i.test(term) && !/(?:sis|is)$/i.test(term));
+}
+
+/** Generate clickable Ask suggestions in the document's language (so offline lexical search always hits). */
 export function buildSuggestions(index: Bm25Index, _uiLang: Lang, max = 4): string[] {
-  // Suggestions are phrased in the documents' language so they read naturally and match lexically.
-  const sample = index.chunks.slice(0, 12).map((c) => c.text).join(' ');
-  const lang = /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(sample) ? 'vi' : 'en';
+  if (!index.chunks.length) return [];
+  const docLang = detectLang(index.chunks.slice(0, 16).map((c) => c.text).join(' '));
   const facts = extractFacts(index.chunks).filter((f) => f.kind === 'definition');
+  const topics = [...new Set(index.chunks.map((c) => c.topic))].filter((x) => /\d/.test(x));
+
+  if (docLang === 'vi') {
+    const hasQuick = index.chunks.some((c) => /Sắp xếp nhanh/.test(c.topic));
+    const hasCx = index.chunks.some((c) => /O\(/.test(c.text));
+    const defs = facts
+      .filter((_, i) => i % 3 === 1)
+      .slice(0, 2)
+      .map((f) => (`${f.term!.replace(/\s*\(.*\)/, '')} là gì?`));
+    const pick = hasCx
+      ? topics
+          .slice(3, 20)
+          .filter((_, i) => i % 4 === 1)
+          .slice(0, 2)
+          .map((x) => (`Độ phức tạp của ${stripNum(x).toLowerCase()}?`))
+      : [];
+    return [
+      ...(hasQuick ? ['Trường hợp xấu nhất của sắp xếp nhanh là gì?'] : []),
+      ...defs,
+      ...pick,
+    ].slice(0, max);
+  }
+
+  if (docLang === 'es') {
+    const lead: string[] = [];
+    if (index.chunks.some((c) => /núcleo atómico/i.test(c.topic))) lead.push('¿Qué es un isótopo?');
+    if (index.chunks.some((c) => /Enlace iónico/i.test(c.topic))) lead.push('¿Qué es un enlace iónico?');
+    const defs = facts
+      .filter((f) => f.term && f.term.length < 38)
+      .slice(0, 3)
+      .map((f) => (isEsPlural(f.term!) ? `¿Qué son ${lcFirstSafe(f.term!)}?` : `¿Qué es ${lcFirstSafe(f.term!)}?`));
+    const seen = new Set<string>();
+    return [...lead, ...defs]
+      .filter((q) => (seen.has(q.toLowerCase()) ? false : (seen.add(q.toLowerCase()), true)))
+      .slice(0, max);
+  }
+
+  // English (or French fallback)
+  const lead: string[] = [];
+  if (topics.some((tp) => /Mitochondria/i.test(tp))) lead.push('What does the mitochondrion do?');
+  if (topics.some((tp) => /third law/i.test(tp))) lead.push("What does Newton's third law state?");
+  if (topics.some((tp) => /Market equilibrium/i.test(tp))) lead.push('What is market equilibrium?');
   const defs = facts
-    .filter((_, i) => i % 3 === 1)
-    .slice(0, 2)
-    .map((f) => (lang === 'vi' ? `${f.term!.replace(/\s*\(.*\)/, '')} là gì?` : `What is ${f.term}?`));
-  const topics = [...new Set(index.chunks.map((c) => c.topic))].filter((x) => /\d/.test(x)).slice(3, 20);
-  const pick = topics
-    .filter((_, i) => i % 4 === 1)
-    .slice(0, 2)
-    .map((x) => (lang === 'vi' ? `Độ phức tạp của ${stripNum(x).toLowerCase()}?` : `Complexity of ${stripNum(x).toLowerCase()}?`));
-  const hasQuick = index.chunks.some((c) => /Sắp xếp nhanh/.test(c.topic));
-  return [
-    ...(hasQuick ? [lang === 'vi' ? 'Trường hợp xấu nhất của sắp xếp nhanh là gì?' : 'sắp xếp nhanh trường hợp xấu nhất'] : []),
-    ...defs,
-    ...pick,
-  ].slice(0, max);
+    .filter((f) => f.term && f.term.length < 36)
+    .filter((_, i) => i % 2 === 0)
+    .slice(0, 3)
+    .map((f) => (isEnPlural(f.term!) ? `What are ${lcFirstSafe(f.term!)}?` : `What is ${lcFirstSafe(f.term!)}?`));
+  const topicQs = topics
+    .filter((tp) => !/^what /i.test(stripNum(tp)))
+    .slice(1, 8)
+    .filter((_, i) => i % 3 === 0)
+    .map((tp) => {
+      const name = lcFirstSafe(stripNum(tp).split(':')[0].trim());
+      return isEnPlural(name) ? `What are ${name}?` : `What is ${name}?`;
+    });
+  const seen = new Set<string>();
+  return [...lead, ...defs, ...topicQs]
+    .filter((q) => (seen.has(q.toLowerCase()) ? false : (seen.add(q.toLowerCase()), true)))
+    .slice(0, max);
 }

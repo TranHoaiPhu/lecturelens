@@ -16,8 +16,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useApp, stripNum } from '../ctx';
-import type { Lang } from '../i18n';
-import { generateExam, gradeQuestion, type Response } from '../lib/questions';
+import { generateExam, gradeQuestion, pointsUnit, type Response } from '../lib/questions';
+import type { DocLang } from '../lib/text';
 import { percent, weaknessWeight } from '../lib/mastery';
 import { newCard } from '../lib/srs';
 import type { Exam, QResult, Question } from '../lib/types';
@@ -33,7 +33,7 @@ interface Sheet {
 
 const KEY = 'lecturelens.exam.v1';
 
-function fmt(x: number, lang: Lang) {
+function fmt(x: number, lang: string) {
   return new Intl.NumberFormat(lang, { maximumFractionDigits: 2, useGrouping: false }).format(x);
 }
 
@@ -44,7 +44,7 @@ function isAnswered(val: Response): boolean {
 }
 
 export function ExamView({ embedded = false }: { embedded?: boolean }) {
-  const { t, lang, index, style, stats, setProgress, pending, clearPending, go } = useApp();
+  const { t, lang, docs, index, style, stats, setProgress, pending, clearPending, go } = useApp();
   const [sheet, setSheet] = useState<Sheet | null>(() => {
     try {
       return JSON.parse(localStorage.getItem(KEY) ?? 'null');
@@ -60,6 +60,16 @@ export function ExamView({ embedded = false }: { embedded?: boolean }) {
   useEffect(() => {
     localStorage.setItem(KEY, JSON.stringify(sheet));
   }, [sheet]);
+
+  // Clear stale cached exam when the student switches to a different course
+  useEffect(() => {
+    if (!sheet || !docs.length) return;
+    const docIds = new Set(docs.map((d) => d.id));
+    const examQs = sheet.exam.sections.flatMap((s) => s.questions);
+    if (examQs.length && !examQs.some((q) => docIds.has(q.source.docId))) {
+      setSheet(null);
+    }
+  }, [docs, sheet]);
 
   function create(focusTopic?: string) {
     const ww = weaknessWeight(stats);
@@ -312,6 +322,7 @@ export function ExamView({ embedded = false }: { embedded?: boolean }) {
                     n={qn}
                     q={q}
                     r={r}
+                    exam={sheet.exam}
                     value={sheet.resp[q.id]}
                     onChange={(v) => setSheet({ ...sheet, resp: { ...sheet.resp, [q.id]: v } })}
                   />
@@ -359,19 +370,23 @@ function QuestionCard({
   n,
   q,
   r,
+  exam,
   value,
   onChange,
 }: {
   n: number;
   q: Question;
   r?: QResult;
+  exam: Exam;
   value: Response;
   onChange: (v: Response) => void;
 }) {
-  const { t, lang, style } = useApp();
+  const { t, style } = useApp();
   const graded = !!r;
   const passed = graded && r!.score >= 0.6;
-  const label = style.numbering === 'Câu' && lang === 'vi' ? 'Câu' : t.exam_q;
+  const label = exam.numbering ?? style.numbering ?? t.exam_q;
+  const examLang: DocLang = exam.lang ?? (label === 'Câu' ? 'vi' : label === 'Pregunta' ? 'es' : 'en');
+  const ptsUnit = pointsUnit(q.points, examLang);
 
   return (
     <article className={`q-card${graded ? (passed ? ' ok' : ' bad') : ''}`}>
@@ -380,7 +395,7 @@ function QuestionCard({
           {label} {n}
         </span>
         <span className="q-pts">
-          {fmt(q.points, lang)} {t.exam_points}
+          {fmt(q.points, examLang)} {ptsUnit}
         </span>
         <span className="q-topic-chip" title={stripNum(q.topic)}>
           {stripNum(q.topic)}
@@ -392,7 +407,7 @@ function QuestionCard({
             ) : (
               <XCircle size={16} strokeWidth={2} aria-hidden="true" />
             )}
-            {fmt(r!.earned, lang)}/{fmt(q.points, lang)}
+            {fmt(r!.earned, examLang)}/{fmt(q.points, examLang)}
           </span>
         )}
       </div>

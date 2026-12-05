@@ -210,5 +210,22 @@
   "sem_rail_keyword": "关键词",
   "sem_tooltip": "本地多语言模型(约 118 MB,从 Hugging Face 下载一次并缓存;你的文档不会离开设备)。",
   "sem_match_badge": "语义匹配",
-  "sem_toggle_label": "本地语义搜索"
+  "sem_toggle_label": "本地语义搜索",
+  "course_picker_title": "或选择示例课程",
+  "course_picker_sub": "每门课程包含 3 份讲义和 1 份示例试卷。",
+  "course_meta_bundle": "3 份讲义 + 示例试卷",
+  "course_switch": "切换示例课程",
+  "course_add": "添加其他课程",
+  "course_active": "当前使用",
+  "course_loading": "加载中…",
+  "course_dialog_title_switch": "切换示例课程",
+  "course_dialog_title_add": "添加其他课程",
+  "course_switch_confirm": "切换到“{name}”？当前示例资料将被替换，学习进度将被重置。",
+  "course_attr_original": "LectureLens 原创",
+  "course_doc_lang": "{code} 资料",
+  "set_credits": "关于与来源",
+  "set_credits_body": "国际示例课程节选自维基百科，采用 CC BY-SA 4.0 许可（精选章节、重编标题序号、移除数学标记）。越南语数据结构课程及全部示例试卷由 LectureLens 团队编写（MIT 许可）。未使用 MIT OCW 内容。",
+  "set_credits_sources": "维基百科来源条目",
+  "lib_stat_lectures": "讲义",
+  "lib_stat_exams": "往年试卷"
 }

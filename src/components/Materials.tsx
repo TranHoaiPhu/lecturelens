@@ -1,23 +1,26 @@
 import { useId, useRef, useState } from 'react';
 import {
+  ArrowLeftRight,
   BookOpen,
   ClipboardCheck,
   FileCode2,
   FileText,
-  FolderOpen,
   Image as ImageIcon,
   Layers,
+  Plus,
   Trash2,
   UploadCloud,
 } from 'lucide-react';
 import { useApp } from '../ctx';
 import { chunkDoc } from '../lib/search';
 import { useFileIngest } from '../useIngest';
-import { EmptyState, IconButton, StatChip } from './ui';
+import { CoursePicker, CoursePickerDialog, DocAttributionLine } from './CoursePicker';
+import { IconButton, StatChip } from './ui';
 
 export function Materials() {
-  const { t, docs, docsApi, loadSample, busy, llm, settings, updateSettings, index } = useApp();
+  const { t, docs, docsApi, busy, llm, settings, updateSettings, index } = useApp();
   const [drag, setDrag] = useState(false);
+  const [pickerMode, setPickerMode] = useState<'replace' | 'add' | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const courseInputId = useId();
   const { handleFiles, msgs, working } = useFileIngest(docsApi, llm, t);
@@ -26,6 +29,7 @@ export function Materials() {
   const pastExams = docs.filter((d) => d.isExam);
   const totalPages = docs.reduce((a, d) => a + d.pages.length, 0);
   const totalTopics = new Set(index.chunks.filter((c) => c.topic !== c.docTitle).map((c) => c.topic)).size;
+  const sampleBusy = Boolean(busy?.startsWith('sample:'));
 
   return (
     <section className="view">
@@ -45,13 +49,35 @@ export function Materials() {
           )}
         </div>
         {docs.length > 0 && (
-          <div className="row">
-            <StatChip icon={<BookOpen size={14} strokeWidth={1.75} />} value={lectures.length} label={t.lib_lecture_badge} tone="primary" />
-            <StatChip icon={<FileText size={14} strokeWidth={1.75} />} value={totalPages} label={t.lib_pages} />
-            <StatChip icon={<Layers size={14} strokeWidth={1.75} />} value={totalTopics} label={t.lib_topics} />
-            {pastExams.length > 0 && (
-              <StatChip icon={<ClipboardCheck size={14} strokeWidth={1.75} />} value={pastExams.length} label={t.lib_exam_badge} tone="amber" />
-            )}
+          <div className="materials-bar">
+            <div className="row">
+              <StatChip icon={<BookOpen size={14} strokeWidth={1.75} />} value={lectures.length} label={t.lib_stat_lectures} tone="primary" />
+              <StatChip icon={<FileText size={14} strokeWidth={1.75} />} value={totalPages} label={t.lib_pages} />
+              <StatChip icon={<Layers size={14} strokeWidth={1.75} />} value={totalTopics} label={t.lib_topics} />
+              {pastExams.length > 0 && (
+                <StatChip icon={<ClipboardCheck size={14} strokeWidth={1.75} />} value={pastExams.length} label={t.lib_stat_exams} tone="amber" />
+              )}
+            </div>
+            <div className="materials-course-actions">
+              <button
+                type="button"
+                className="btn sm"
+                disabled={sampleBusy}
+                onClick={() => setPickerMode('replace')}
+              >
+                <ArrowLeftRight size={14} strokeWidth={1.85} aria-hidden="true" />
+                {t.course_switch}
+              </button>
+              <button
+                type="button"
+                className="btn sm"
+                disabled={sampleBusy}
+                onClick={() => setPickerMode('add')}
+              >
+                <Plus size={14} strokeWidth={2} aria-hidden="true" />
+                {t.course_add}
+              </button>
+            </div>
           </div>
         )}
       </header>
@@ -99,17 +125,16 @@ export function Materials() {
       )}
 
       {docs.length === 0 && working.length === 0 ? (
-        <EmptyState
-          icon={<FolderOpen size={26} strokeWidth={1.75} />}
-          title={t.lib_empty_title}
-          description={t.lib_empty_body}
-          action={{
-            label: busy === 'sample' ? `${t.lib_processing}…` : t.lib_sample,
-            icon: <BookOpen size={17} strokeWidth={1.75} />,
-            disabled: busy === 'sample',
-            onClick: () => void loadSample(),
-          }}
-        />
+        <section className="onb-courses" aria-labelledby="lib-courses-title">
+          <div className="onb-courses-head">
+            <h2 id="lib-courses-title" className="section-title">
+              <BookOpen size={18} strokeWidth={1.75} aria-hidden="true" />
+              {t.course_picker_title}
+            </h2>
+            <p className="muted small">{t.course_picker_sub}</p>
+          </div>
+          <CoursePicker mode="replace" />
+        </section>
       ) : (
         <div className="doc-grid-wrap">
           <ul className="doc-grid" role="list">
@@ -160,20 +185,23 @@ export function Materials() {
                       <p className="doc-card-file">{d.name}</p>
                     </div>
 
-                    <div className="doc-card-stats">
-                      <span>
-                        {d.pages.length} {t.lib_pages}
-                      </span>
-                      {sectionCount > 0 && (
+                    <div className="doc-card-foot">
+                      <div className="doc-card-stats">
                         <span>
-                          {sectionCount} {t.lib_topics}
+                          {d.pages.length} {t.lib_pages}
                         </span>
-                      )}
-                      {!d.isExam && (
-                        <span>
-                          {passages} {t.lib_passages}
-                        </span>
-                      )}
+                        {sectionCount > 0 && (
+                          <span>
+                            {sectionCount} {t.lib_topics}
+                          </span>
+                        )}
+                        {!d.isExam && (
+                          <span>
+                            {passages} {t.lib_passages}
+                          </span>
+                        )}
+                      </div>
+                      <DocAttributionLine doc={d} />
                     </div>
                   </article>
                 </li>
@@ -195,6 +223,8 @@ export function Materials() {
           </ul>
         </div>
       )}
+
+      {pickerMode && <CoursePickerDialog mode={pickerMode} onClose={() => setPickerMode(null)} />}
     </section>
   );
 }

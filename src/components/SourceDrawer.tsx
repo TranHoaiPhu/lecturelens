@@ -4,6 +4,7 @@ import { useApp, stripNum } from '../ctx';
 import { renderPdfPage } from '../ingest';
 import type { Citation } from '../lib/types';
 import { IconButton } from './ui';
+import { DocAttributionLine } from './CoursePicker';
 
 export function SourceDrawer({ c, onClose }: { c: Citation; onClose: () => void }) {
   const { t, docs, docsApi } = useApp();
@@ -102,6 +103,7 @@ export function SourceDrawer({ c, onClose }: { c: Citation; onClose: () => void 
             </span>
             {topic && <span className="muted small">{topic}</span>}
           </div>
+          {doc && <DocAttributionLine doc={doc} />}
         </div>
         <IconButton
           label={t.close}

@@ -210,5 +210,22 @@
   "sem_rail_keyword": "Kata kunci",
   "sem_tooltip": "Model multibahasa di perangkat (~118 MB, diunduh sekali dari Hugging Face lalu disimpan; dokumen Anda tidak pernah keluar dari perangkat).",
   "sem_match_badge": "Cocok secara makna",
-  "sem_toggle_label": "Pencarian semantik di perangkat"
+  "sem_toggle_label": "Pencarian semantik di perangkat",
+  "course_picker_title": "Atau pilih mata kuliah contoh",
+  "course_picker_sub": "Setiap mata kuliah berisi 3 materi kuliah dan 1 contoh ujian.",
+  "course_meta_bundle": "3 kuliah + contoh ujian",
+  "course_switch": "Ganti mata kuliah contoh",
+  "course_add": "Tambah mata kuliah lain",
+  "course_active": "Aktif",
+  "course_loading": "Memuat…",
+  "course_dialog_title_switch": "Ganti mata kuliah contoh",
+  "course_dialog_title_add": "Tambah mata kuliah lain",
+  "course_switch_confirm": "Beralih ke “{name}”? Materi contoh saat ini akan diganti dan progres belajar akan diatur ulang.",
+  "course_attr_original": "Asli LectureLens",
+  "course_doc_lang": "Dokumen {code}",
+  "set_credits": "Tentang & Kredit",
+  "set_credits_body": "Mata kuliah contoh internasional dikutip dari Wikipedia dengan lisensi CC BY-SA 4.0 (bagian dipilih, judul dinomori ulang, markup matematika dihapus). Mata kuliah DSA bahasa Vietnam dan semua contoh ujian ditulis oleh tim LectureLens (lisensi MIT). MIT OCW tidak digunakan.",
+  "set_credits_sources": "Artikel sumber Wikipedia",
+  "lib_stat_lectures": "materi kuliah",
+  "lib_stat_exams": "ujian lama"
 }

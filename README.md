@@ -21,7 +21,10 @@ Vietnamese students study from their lecturer's slides and the department's past
 | **Grading** | Multiple-choice and true/false answers are graded exactly. Essays are graded by coverage of key ideas (complexity expressions, acronyms, high-IDF compounds), with the ideas you missed highlighted and a model answer quoted from the materials. |
 | **Weak-topic map** | Every lecture section is a tile, coloured by a recency-weighted mastery estimate (a Beta posterior over your exam and review results). "Practise this" builds an exam focused on that section. |
 | **Spaced repetition** | SM-2 scheduling. Missed exam questions go into the deck automatically. You can also build cards from definitions in your materials, or save any answer as a card. |
-| **VI / EN** | Vietnamese-first interface, with a full English translation. |
+| **On-device multilingual AI** | `Xenova/multilingual-e5-small` runs in a Web Worker via transformers.js (downloaded once from Hugging Face, cached by the browser). Hybrid BM25 + embedding ranking lets an English question find a Vietnamese passage and vice versa. No key, no cost, documents never leave the device. Falls back to BM25 if the model can't load. |
+| **9 languages** | English, Tiếng Việt, Español, Français, 日本語, 한국어, 简体中文, हिन्दी, Bahasa Indonesia, picked from the browser language; one JSON file per locale. |
+| **5 themes** | Paper, Dark, High contrast, Ocean, Sakura, plus System; WCAG contrast tested. Try `?theme=dark`. |
+| **5 sample courses** | DSA (Vietnamese, original), Biology, Physics, Economics (English Wikipedia excerpts), Química general (Spanish Wikipedia excerpts), each with a sample exam. Try `?sample=biology-en`. |
 | **Private by default** | Everything runs in the browser. Files and progress are stored in IndexedDB and localStorage. There is no server and nothing is uploaded. |
 | **Optional: bring your own Gemini key** | Gemini paraphrases answers using only the numbered passages, and citations that don't match a passage are thrown out. It also transcribes photos of handwritten notes. The key is kept only in your browser. |
 | **Study-aid disclaimer** | Shown on every screen: this is a study aid, can be wrong, and is not for use during exams. |
@@ -70,9 +73,19 @@ PDF ──pdf.js──▶ text lines + glyph sizes ──▶ pages, headings (si
 - `src/lib/srs.ts` holds the SM-2 scheduler, and `src/lib/mastery.ts` the per-topic mastery model.
 - `src/lib/llm.ts` is the pluggable provider interface, with Gemini as the only implementation.
 
-## Sample course
+## Sample content & licences
 
-`sample-course/src/` contains four original documents in Vietnamese for *Cấu trúc dữ liệu và giải thuật* (Data Structures and Algorithms), written for this project: three lectures and a sample midterm. `npm run sample:pdf` renders them to the PDFs in `public/sample/`.
+LectureLens ships with five openly licensed sample courses (three lectures + one sample past exam each) so anyone can test grounded Q&A, style-matched exams, and spaced repetition immediately via `?sample=1` or `?sample=<id>` (e.g. `?sample=biology-en`, `?sample=physics-en`, `?sample=economics-en`, `?sample=quimica-es`). `npm run sample:pdf` renders `sample-course/*/0*.md` into `public/sample/`.
+
+**Note:** MIT OpenCourseWare (MIT OCW) is **not** used anywhere in LectureLens.
+
+| Course | Doc lang | Licence | Source articles & permanent revisions | Changes made |
+|---|---|---|---|---|
+| **Data Structures and Algorithms** (`dsa-vi`) | VI | [MIT](https://opensource.org/license/mit) | Original Vietnamese lecture notes (`01-do-phuc-tap-va-sap-xep.pdf`, `02-cau-truc-tuyen-tinh.pdf`, `03-cay-va-bang-bam.pdf`) and sample midterm (`04-de-thi-giua-ky-mau.pdf`) written by the LectureLens team. | Original material. |
+| **Introduction to Biology** (`biology-en`) | EN | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | English Wikipedia excerpts by Wikipedia contributors: [Cell (biology)](https://en.wikipedia.org/w/index.php?oldid=1388978924) (`01-the-cell.pdf`), [Photosynthesis](https://en.wikipedia.org/w/index.php?oldid=1389142709) (`02-photosynthesis.pdf`), [Cellular respiration](https://en.wikipedia.org/w/index.php?oldid=1389458640) (`03-cellular-respiration.pdf`). Sample midterm (`04-sample-midterm.pdf`) written by the LectureLens team (MIT). | Sections selected, headings renumbered, math markup removed; rendered to PDF. |
+| **Introduction to Physics: Mechanics** (`physics-en`) | EN | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | English Wikipedia excerpts by Wikipedia contributors: [Newton's laws of motion](https://en.wikipedia.org/w/index.php?oldid=1383155631) (`01-newton-s-laws-of-motion.pdf`), [Kinetic energy](https://en.wikipedia.org/w/index.php?oldid=1370969006) (`02-kinetic-energy.pdf`), [Momentum](https://en.wikipedia.org/w/index.php?oldid=1381438396) (`03-momentum.pdf`). Sample midterm (`04-sample-midterm.pdf`) written by the LectureLens team (MIT). | Sections selected, headings renumbered, math markup removed; rendered to PDF. |
+| **Principles of Economics** (`economics-en`) | EN | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | English Wikipedia excerpts by Wikipedia contributors: [Supply and demand](https://en.wikipedia.org/w/index.php?oldid=1389136575) (`01-supply-and-demand.pdf`), [Price elasticity of demand](https://en.wikipedia.org/w/index.php?oldid=1384088214) (`02-price-elasticity-of-demand.pdf`), [Gross domestic product](https://en.wikipedia.org/w/index.php?oldid=1385889182) (`03-gross-domestic-product.pdf`). Sample midterm (`04-sample-midterm.pdf`) written by the LectureLens team (MIT). | Sections selected, headings renumbered, math markup removed; rendered to PDF. |
+| **Química general** (`quimica-es`) | ES | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | Spanish Wikipedia excerpts by Wikipedia contributors: [Átomo](https://es.wikipedia.org/w/index.php?oldid=176469556) (`01-el-atomo.pdf`), [Tabla periódica de los elementos](https://es.wikipedia.org/w/index.php?oldid=176230615) (`02-la-tabla-periodica.pdf`), [Enlace (química)](https://es.wikipedia.org/w/index.php?oldid=175702256) (`03-el-enlace-quimico.pdf`). Sample midterm (`04-examen-parcial-modelo.pdf`) written by the LectureLens team (MIT). | Sections selected, headings renumbered, math markup removed; rendered to PDF. |
 
 ## Limitations
 

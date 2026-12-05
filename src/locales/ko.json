@@ -210,5 +210,22 @@
   "sem_rail_keyword": "키워드",
   "sem_tooltip": "기기에서 실행되는 다국어 모델(약 118 MB, Hugging Face에서 한 번 내려받아 캐시합니다. 문서는 기기 밖으로 나가지 않습니다).",
   "sem_match_badge": "의미 일치",
-  "sem_toggle_label": "기기 내 의미 검색"
+  "sem_toggle_label": "기기 내 의미 검색",
+  "course_picker_title": "샘플 강좌 선택하기",
+  "course_picker_sub": "각 강좌에는 강의 3편과 기출 예시 1편이 포함됩니다.",
+  "course_meta_bundle": "강의 3편 + 기출 예시",
+  "course_switch": "샘플 강좌 변경",
+  "course_add": "다른 강좌 추가",
+  "course_active": "사용 중",
+  "course_loading": "불러오는 중…",
+  "course_dialog_title_switch": "샘플 강좌 변경",
+  "course_dialog_title_add": "다른 강좌 추가",
+  "course_switch_confirm": "“{name}” 강좌로 전환할까요? 현재 샘플 자료가 교체되고 학습 기록이 초기화됩니다.",
+  "course_attr_original": "LectureLens 오리지널",
+  "course_doc_lang": "{code} 자료",
+  "set_credits": "정보 및 출처",
+  "set_credits_body": "국제 샘플 강좌는 CC BY-SA 4.0 라이선스의 위키백과 발췌본(섹션 선별, 제목 번호 재지정, 수식 제거)입니다. 베트남어 자료구조 강좌와 모든 예시 시험은 LectureLens 팀이 작성했습니다(MIT 라이선스). MIT OCW는 사용하지 않습니다.",
+  "set_credits_sources": "위키백과 원문 문서",
+  "lib_stat_lectures": "강의",
+  "lib_stat_exams": "기출 시험"
 }

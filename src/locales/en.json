@@ -210,5 +210,22 @@
   "sem_rail_keyword": "Keyword",
   "sem_tooltip": "On-device multilingual model (~118 MB, downloaded once from Hugging Face, cached; your documents never leave your device).",
   "sem_match_badge": "Semantic match",
-  "sem_toggle_label": "On-device semantic search"
+  "sem_toggle_label": "On-device semantic search",
+  "course_picker_title": "Or pick a sample course",
+  "course_picker_sub": "Each course includes 3 lectures and a sample past exam.",
+  "course_meta_bundle": "3 lectures + past exam",
+  "course_switch": "Switch sample course",
+  "course_add": "Add another course",
+  "course_active": "Active",
+  "course_loading": "Loading…",
+  "course_dialog_title_switch": "Switch sample course",
+  "course_dialog_title_add": "Add another course",
+  "course_switch_confirm": "Switch to “{name}”? Current sample materials will be replaced and study progress will be reset.",
+  "course_attr_original": "LectureLens original",
+  "course_doc_lang": "{code} documents",
+  "set_credits": "About & Credits",
+  "set_credits_body": "International sample courses are excerpted from Wikipedia under CC BY-SA 4.0 (sections selected, headings renumbered, math markup removed). The Vietnamese DSA course and all sample exams were written by the LectureLens team (MIT licence). MIT OCW is not used.",
+  "set_credits_sources": "Wikipedia source articles",
+  "lib_stat_lectures": "lectures",
+  "lib_stat_exams": "past exams"
 }

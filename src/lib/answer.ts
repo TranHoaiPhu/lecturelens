@@ -20,7 +20,7 @@ function cite(n: number, c: Chunk, start = c.start, end = c.end, snippet = c.tex
 
 const CX_INTENT =
   /(độ phức tạp|phức tạp|complexity|big.?o|bao lâu|tốn bao nhiêu|nhanh hay chậm|worst.?case|best.?case|average.?case|trường hợp xấu nhất|trường hợp tốt nhất|trường hợp trung bình)/i;
-const DEF_RE = /\b(là gì|là sao|nghĩa là|định nghĩa|what is|define)\b/i;
+const DEF_RE = /(?:là gì|là sao|nghĩa là|định nghĩa|what is|what are|what does .+ (?:do|mean|state)|define|qué es|qué son|que es|que son|definición|qué significa|que significa)/i;
 
 interface Cand {
   c: Chunk;
@@ -30,11 +30,23 @@ interface Cand {
 }
 
 function findLexicalFocus(index: Bm25Index, question: string): string {
+  // If the question names a section ("... của sắp xếp trộn", "market equilibrium", "third law"), answer from that section.
   const qWords = new Set(terms(question).filter((t) => !t.includes('_')));
   let focus = '';
+  let focusLen = 0;
   for (const tp of new Set(index.chunks.map((c) => c.topic))) {
     const tw = terms(tp).filter((t) => !t.includes('_') && !/^\d+$/.test(t));
-    if (tw.length && tw.every((t) => qWords.has(t)) && tw.join(' ').length > focus.length) focus = tp;
+    if (tw.length && tw.every((t) => qWords.has(t)) && tw.join(' ').length > focusLen) {
+      focus = tp;
+      focusLen = tw.join(' ').length;
+    } else if (tp.includes(':')) {
+      const head = tp.split(':')[0];
+      const hw = terms(head).filter((t) => !t.includes('_') && !/^\d+$/.test(t));
+      if (hw.length >= 2 && hw.every((t) => qWords.has(t)) && hw.join(' ').length > focusLen) {
+        focus = tp;
+        focusLen = hw.join(' ').length;
+      }
+    }
   }
   return focus;
 }
@@ -126,7 +138,7 @@ export function answerOffline(index: Bm25Index, question: string): Answer {
       // how much of the question's information this sentence (in its section) covers
       const cov = index.coverage(question, { ...h.chunk, text: s.text });
       let score = m / Math.sqrt(8 + st.length) + h.score * 0.08 - rank * 0.05;
-      if (wantDef && /\slà\s/.test(s.text)) score *= 1.35;
+      if (wantDef && /\s(?:là|is|are|es|son|means?|refers? to|se denomina|se llaman?|generates?|states?)\s/i.test(s.text)) score *= 1.35;
       if (wantCx && /O\(/.test(s.text)) score *= 1.6;
       // fragments split by a page break are poor lead sentences
       if (!/[.!?:]$/.test(s.text) || !/^[\p{Lu}\d]/u.test(s.text)) score *= 0.75;
@@ -134,7 +146,7 @@ export function answerOffline(index: Bm25Index, question: string): Answer {
     }
   });
   const bestCov = Math.max(0, ...cands.map((c) => c.cov));
-  const pool = cands.filter((c) => c.cov >= bestCov * 0.6).map((c) => ({ ...c, score: c.score * (0.5 + c.cov) }));
+  const pool = cands.filter((c) => c.cov >= bestCov * (focus ? 0.55 : 0.6)).map((c) => ({ ...c, score: c.score * (0.5 + c.cov) }));
   pool.sort((a, b) => b.score - a.score);
   const top = pool[0]?.score ?? 0;
   const picked: Cand[] = [];

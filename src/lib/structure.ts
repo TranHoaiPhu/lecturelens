@@ -9,7 +9,7 @@ export interface RawLine {
   bold?: boolean;
 }
 
-const FOOTER_RE = /^(trang|page|slide)?\s*\d{1,4}(\s*(\/|of|trên)\s*\d{1,4})?$/i;
+const FOOTER_RE = /^(trang|page|página|pagina|slide)?\s*\d{1,4}(\s*(\/|of|de|trên)\s*\d{1,4})?$/i;
 
 function median(xs: number[]): number {
   if (!xs.length) return 0;

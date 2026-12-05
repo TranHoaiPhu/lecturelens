@@ -44,9 +44,16 @@ export function SourceQuote({ c, highlight, hideNum = false }: { c: Citation; hi
 
 export function mark(text: string, words?: string[]) {
   if (!words?.length) return text;
-  const esc = words.filter((w) => w.length > 1).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const esc = words
+    .filter((w) => w.length > 1)
+    .map((w) => {
+      const e = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      if (/(?:rion|non|ium)$/i.test(w)) return e.slice(0, -2) + '(?:on|um|a)';
+      if (w.length >= 4 && !/[ăđơưạảãấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏõốồổỗộớờởỡợụủũứừửữựỳỷỹ]/i.test(w)) return e + '(?:es|s)?';
+      return e;
+    });
   if (!esc.length) return text;
-  const re = new RegExp(`(${esc.join('|')})`, 'giu');
+  const re = new RegExp(`(?<!\\p{L})(${esc.join('|')})(?!\\p{L})`, 'giu');
   return text.split(re).map((part, i) => (i % 2 ? <mark key={i}>{part}</mark> : part));
 }
 

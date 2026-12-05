@@ -14,6 +14,8 @@ export interface DocRec {
   pages: PageRec[];
   isExam: boolean;
   addedAt: number;
+  sampleCourseId?: string;
+  lang?: 'vi' | 'en' | 'es' | 'fr';
 }
 
 export interface Chunk {
@@ -73,6 +75,8 @@ export interface Exam {
   durationMin: number;
   sections: { title: string; questions: Question[] }[];
   styleNote: string;
+  lang?: 'vi' | 'en' | 'es' | 'fr';
+  numbering?: string;
 }
 
 export interface QResult {

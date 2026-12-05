@@ -12,6 +12,7 @@ export interface Settings {
   geminiModel: string;
   courseName: string;
   semanticSearch: boolean;
+  sampleCourseId: string;
 }
 
 export interface Progress {
@@ -31,6 +32,7 @@ const defaultSettings: Settings = {
   geminiModel: 'gemini-2.5-flash-lite',
   courseName: '',
   semanticSearch: true,
+  sampleCourseId: '',
 };
 
 function load<T>(k: string, d: T): T {
@@ -105,6 +107,17 @@ export function useDocs() {
       remove: async (id: string) => {
         await del('pdf:' + id);
         setDocs((xs) => xs.filter((x) => x.id !== id));
+      },
+      replace: async (removeIds: string[], items: { doc: DocRec; bytes?: ArrayBuffer }[]) => {
+        for (const item of items) {
+          if (item.bytes) await set('pdf:' + item.doc.id, item.bytes);
+        }
+        const rm = new Set(removeIds);
+        const added = new Set(items.map((x) => x.doc.id));
+        for (const id of removeIds) {
+          if (!added.has(id)) await del('pdf:' + id);
+        }
+        setDocs((xs) => [...xs.filter((x) => !rm.has(x.id) && !added.has(x.id)), ...items.map((x) => x.doc)]);
       },
       update: (id: string, patch: Partial<DocRec>) => setDocs((xs) => xs.map((x) => (x.id === id ? { ...x, ...patch } : x))),
       bytes: async (id: string) => (await get('pdf:' + id)) as ArrayBuffer | undefined,

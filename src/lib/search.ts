@@ -1,8 +1,23 @@
 // Chunking + BM25 retrieval over the student's own documents only.
-import { sentences, terms, fold, words, nfc, isStop } from './text';
-
-const FILLER = new Set(['chẳng hạn', 'ví dụ', 'có thể', 'sau đó', 'nghĩa là', 'thường dùng', 'trường hợp', 'phần tử', 'thao tác', 'cấu trúc', 'dữ liệu', 'thuật toán', 'độ phức', 'phức tạp']);
+import { detectLang, fold, hasVietnameseDiacritics, isStop, nfc, sentences, stem, terms, words, type DocLang } from './text';
 import type { Chunk, DocRec } from './types';
+
+const FILLER = new Set([
+  // Vietnamese
+  'chẳng hạn', 'ví dụ', 'có thể', 'sau đó', 'nghĩa là', 'thường dùng', 'trường hợp', 'phần tử', 'thao tác', 'cấu trúc', 'dữ liệu', 'thuật toán', 'độ phức', 'phức tạp',
+  // English
+  'for example', 'such as', 'in addition', 'other words', 'same time', 'first time', 'each other', 'different types', 'many different', 'one another', 'known as', 'called the', 'used to', 'due to', 'part of', 'form of', 'kind of', 'type of', 'number of', 'amount of',
+  // Spanish
+  'por ejemplo', 'sin embargo', 'es decir', 'mismo tiempo', 'cada uno', 'otra manera', 'pocas palabras', 'partir de', 'acuerdo con', 'respecto de', 'se denomina', 'se llaman', 'se llama', 'se conoce', 'puede ser', 'pueden ser',
+]);
+
+const SKIP_ACRONYM = new Set(['II', 'III', 'IV', 'VI', 'VII', 'VIII', 'IX', 'XI', 'XII', 'CC', 'BY', 'SA', 'PDF', 'URL']);
+const SKIP_WORD = new Set([
+  // English generic words / verbs / adjectives
+  'also', 'many', 'most', 'some', 'such', 'more', 'less', 'well', 'much', 'very', 'often', 'usually', 'used', 'called', 'known', 'made', 'given', 'shown', 'same', 'other', 'another', 'others', 'first', 'second', 'third', 'example', 'examples', 'likely', 'needed', 'necessary', 'different', 'various', 'several', 'certain', 'common', 'simple', 'basic', 'main', 'major', 'important', 'general', 'specific', 'particular', 'similar', 'typical', 'possible', 'available', 'present', 'occur', 'occurs', 'called', 'forms', 'form', 'type', 'types', 'part', 'parts', 'change', 'changes', 'cause', 'causes', 'make', 'makes', 'take', 'takes', 'give', 'gives', 'mean', 'means', 'assume', 'consider', 'suppose', 'compare', 'compared', 'remain', 'remains', 'allow', 'allows', 'include', 'includes', 'including', 'involving', 'called', 'described', 'defined', 'known', 'refer', 'refers', 'found', 'seen', 'using', 'based', 'since', 'however', 'therefore', 'although', 'because', 'rather', 'instead', 'within', 'without', 'through', 'between', 'around', 'along', 'across', 'toward', 'towards', 'either', 'neither', 'whether', 'while', 'where', 'when', 'thus', 'hence', 'still', 'even', 'only', 'just', 'almost', 'about', 'above', 'below',
+  // Spanish generic words / verbs / adjectives
+  'como', 'puede', 'pueden', 'entre', 'sobre', 'parte', 'forma', 'tipo', 'tipos', 'mismo', 'misma', 'ejemplo', 'embargo', 'donde', 'cuando', 'menos', 'mayor', 'menor', 'realidad', 'denominadas', 'denominados', 'denominan', 'denomina', 'virtud', 'valor', 'preciso', 'distinto', 'distintos', 'diferentes', 'varios', 'varias', 'muchos', 'muchas', 'algunos', 'algunas', 'otros', 'otras', 'mediante', 'traves', 'través', 'acuerdo', 'respecto', 'manera', 'existir', 'existe', 'existen', 'cuatro', 'siete', 'diez', 'tres', 'debajo', 'encima', 'alrededor', 'hacia', 'desde', 'hasta', 'según', 'segun', 'durante', 'mientras', 'aunque', 'porque', 'además', 'ademas', 'también', 'tambien', 'incluso', 'siempre', 'nunca', 'casi', 'solo', 'sólo', 'sino', 'luego', 'entonces', 'antes', 'después', 'despues',
+]);
 
 const MAX_WORDS = 70;
 
@@ -74,12 +89,13 @@ export class Bm25Index {
   constructor(chunks: Chunk[]) {
     this.chunks = chunks;
     for (const c of chunks) {
-      // the section topic is indexed too, so "ngăn xếp" finds its section
+      // the section topic is indexed too, so "ngăn xếp" or "mitochondria" finds its section
       const isTitle = c.topic === c.docTitle;
-      const ts = terms(c.text + (isTitle ? '' : ' ' + c.topic));
-      const ws = words(c.text + (isTitle ? '' : ' ' + c.topic));
-      for (const w of new Set(ws)) this.dfExact.set(w, (this.dfExact.get(w) ?? 0) + 1);
-      for (const w of new Set(ws.map(fold))) this.dfFold.set(w, (this.dfFold.get(w) ?? 0) + 1);
+      const full = c.text + (isTitle ? '' : ' ' + c.topic);
+      const ts = terms(full);
+      const ws = words(full);
+      for (const w of new Set(ws.map(stem))) this.dfExact.set(w, (this.dfExact.get(w) ?? 0) + 1);
+      for (const w of new Set(ws.map((x) => stem(fold(x))))) this.dfFold.set(w, (this.dfFold.get(w) ?? 0) + 1);
       this.topicTerms.push(new Set(isTitle ? [] : terms(c.topic)));
       const m = new Map<string, number>();
       for (const t of ts) m.set(t, (m.get(t) ?? 0) + 1);
@@ -98,16 +114,17 @@ export class Bm25Index {
 
   /**
    * Fraction of the query's information (IDF mass) that a chunk covers, 0..1.
-   * Uses accented words when the query has diacritics (so "đô" != "dò") and
-   * folded words otherwise. Words absent from the course weigh the most: a
-   * question about "thủ đô" is not answered by a passage about "phương pháp".
+   * Uses accented words for Vietnamese queries with Vietnamese diacritics (so
+   * "đô" != "dò" / "độ"), and folded + lightly stemmed words otherwise (so
+   * Spanish "isótopo" matches "isótopos" and English "mitochondrion" matches
+   * "mitochondria" while out-of-scope terms still have max IDF and trigger refusal).
    */
   coverage(query: string, chunk: Chunk): number {
-    const accented = fold(query) !== query;
-    const norm = (w: string) => (accented ? w : fold(w));
+    const viAccented = hasVietnameseDiacritics(query);
+    const norm = (w: string) => (viAccented ? stem(w) : stem(fold(w)));
     const q = [...new Set(words(query).map(norm))];
     if (!q.length) return 0;
-    const df = accented ? this.dfExact : this.dfFold;
+    const df = viAccented ? this.dfExact : this.dfFold;
     const n = this.chunks.length;
     const maxIdf = Math.log(1 + (n + 0.5) / 0.5);
     const ct = new Set(words(chunk.text + ' ' + chunk.topic).map(norm));
@@ -144,30 +161,46 @@ export class Bm25Index {
   }
 
   /**
-   * Key phrases of a passage for grading: acronyms (FIFO), English terms in
-   * parentheses, and the highest-IDF two-syllable compounds ("chốt", "phân hoạch").
+   * Key phrases of a passage for essay grading: acronyms (FIFO, ATP, GDP),
+   * short parenthetical terms, PMI-filtered two-word compounds, and (when a
+   * passage has fewer compounds, common in English/Spanish prose) highest-IDF
+   * content words using per-language stopword filtering.
    */
-  keywords(text: string, n = 6): string[] {
+  keywords(text: string, n = 6, lang?: DocLang): string[] {
+    const docLang = lang ?? detectLang(text);
     const out: string[] = [];
     const seen = new Set<string>();
     const add = (k: string) => {
-      const f = fold(k.toLowerCase());
-      if (!seen.has(f) && ![...seen].some((x) => x.includes(f) || f.includes(x))) {
-        seen.add(f);
-        out.push(k);
-      }
+      const f = stem(fold(k.toLowerCase()));
+      if (!f || seen.has(f) || [...seen].some((x) => x.includes(f) || f.includes(x))) return;
+      seen.add(f);
+      out.push(k);
     };
-    for (const m of text.matchAll(/\b[A-Z]{2,6}\b/g)) add(m[0]);
-    for (const m of text.matchAll(/\(([a-zA-Z][a-zA-Z -]{2,30})\)/g)) add(m[1]);
+    for (const m of text.matchAll(/\b[A-Z]{2,6}\b/g)) {
+      const low = m[0].toLowerCase();
+      if (!SKIP_ACRONYM.has(m[0]) && !isStop(low, docLang) && !isStop(low)) add(m[0]);
+    }
+    for (const m of text.matchAll(/\(([a-zA-Z][a-zA-Z0-9 -]{2,26})\)/g)) {
+      const inner = m[1].trim();
+      const parts = inner.split(/\s+/);
+      const first = parts[0].toLowerCase();
+      if (parts.length <= 3 && !isStop(first, docLang) && !isStop(first) && !SKIP_WORD.has(first)) add(inner);
+    }
     const toks = [...nfc(text).toLowerCase().matchAll(/[\p{L}\p{N}]+/gu)].map((m) => m[0]);
     const cands = new Map<string, { phrase: string; w: number }>();
     for (let i = 0; i + 1 < toks.length; i++) {
       const a = toks[i], b = toks[i + 1];
-      if (isStop(a) || isStop(b) || FILLER.has(a + ' ' + b) || /\d/.test(a + b) || a.length < 2 || b.length < 2) continue;
-      const key = fold(a) + '_' + fold(b);
+      if (
+        isStop(a, docLang) || isStop(b, docLang) ||
+        SKIP_WORD.has(a) || SKIP_WORD.has(b) ||
+        FILLER.has(a + ' ' + b) ||
+        /\d/.test(a + b) || a.length < 2 || b.length < 2
+      ) continue;
+      const fa = stem(fold(a)), fb = stem(fold(b));
+      const key = fa + '_' + fb;
       // keep real compounds only: seen in >=2 chunks and strongly associated (PMI)
       const dab = this.df.get(key) ?? 0;
-      const da = this.dfFold.get(fold(a)) ?? 1, db = this.dfFold.get(fold(b)) ?? 1;
+      const da = this.dfFold.get(fa) ?? 1, db = this.dfFold.get(fb) ?? 1;
       if (dab < 2 || Math.log((dab * this.chunks.length) / (da * db)) < 1.2) continue;
       const w = this.idf(key);
       const prev = cands.get(key);
@@ -176,6 +209,29 @@ export class Bm25Index {
     for (const c of [...cands.values()].sort((x, y) => y.w - x.w)) {
       if (out.length >= n) break;
       add(c.phrase);
+    }
+    // Fallback to highest-IDF single content words (especially useful for English/Spanish)
+    if (out.length < n && docLang !== 'vi') {
+      const singles = new Map<string, { word: string; w: number }>();
+      for (const tok of toks) {
+        if (
+          tok.length < 5 ||
+          /\d/.test(tok) ||
+          isStop(tok, docLang) ||
+          SKIP_WORD.has(tok) ||
+          /(?:ly|mente)$/.test(tok)
+        ) continue;
+        const f = stem(fold(tok));
+        const d = this.dfFold.get(f) ?? 0;
+        if (!d) continue;
+        const w = Math.log(1 + (this.chunks.length - d + 0.5) / (d + 0.5));
+        const prev = singles.get(f);
+        if (!prev || w > prev.w) singles.set(f, { word: tok, w });
+      }
+      for (const s of [...singles.values()].sort((x, y) => y.w - x.w)) {
+        if (out.length >= n) break;
+        add(s.word);
+      }
     }
     return out.slice(0, n);
   }

@@ -2,9 +2,10 @@ import { useRef } from 'react';
 import { BookOpen, Upload } from 'lucide-react';
 import { useApp } from '../ctx';
 import { useFileIngest } from '../useIngest';
+import { CoursePicker } from './CoursePicker';
 
 export function Onboarding() {
-  const { t, docsApi, llm, loadSample, busy } = useApp();
+  const { t, docsApi, llm, busy } = useApp();
   const inputRef = useRef<HTMLInputElement>(null);
   const { handleFiles, msgs, working } = useFileIngest(docsApi, llm, t);
 
@@ -14,7 +15,7 @@ export function Onboarding() {
     { img: './illustrations/step-practice.webp', title: t.onb_step3_title, cap: t.onb_step3_cap },
   ];
 
-  const isBusy = busy === 'sample' || working.length > 0;
+  const isBusy = Boolean(busy?.startsWith('sample:')) || working.length > 0;
 
   return (
     <section className="onb">
@@ -27,15 +28,6 @@ export function Onboarding() {
               <button
                 type="button"
                 className="btn primary"
-                disabled={isBusy}
-                onClick={() => void loadSample()}
-              >
-                <BookOpen size={18} strokeWidth={1.75} aria-hidden="true" />
-                {busy === 'sample' ? `${t.lib_processing}…` : t.onb_sample}
-              </button>
-              <button
-                type="button"
-                className="btn"
                 disabled={isBusy}
                 onClick={() => inputRef.current?.click()}
               >
@@ -76,6 +68,18 @@ export function Onboarding() {
           </div>
         </div>
       </div>
+
+      {/* Visual sample course picker */}
+      <section className="onb-courses" aria-labelledby="onb-courses-title">
+        <div className="onb-courses-head">
+          <h2 id="onb-courses-title" className="section-title">
+            <BookOpen size={18} strokeWidth={1.75} aria-hidden="true" />
+            {t.course_picker_title}
+          </h2>
+          <p className="muted small">{t.course_picker_sub}</p>
+        </div>
+        <CoursePicker mode="replace" disabled={working.length > 0} />
+      </section>
 
       <div className="onb-steps-wrap">
         <ol className="onb-steps" role="list">

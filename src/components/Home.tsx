@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  ArrowLeftRight,
   ArrowRight,
   CheckCircle2,
   FileCode2,
@@ -17,10 +18,12 @@ import { meanMasteryPct, percent, reviewTodayProgress, streakDays } from '../lib
 import { dueCards } from '../lib/srs';
 import { Card, ProgressRing, StatChip } from './ui';
 import { Onboarding } from './Onboarding';
+import { CoursePickerDialog } from './CoursePicker';
 
 export function Home() {
-  const { t, lang, docs, settings, index, stats, progress, go } = useApp();
+  const { t, lang, docs, settings, index, stats, progress, go, busy } = useApp();
   const [query, setQuery] = useState('');
+  const [pickerOpen, setPickerOpen] = useState(false);
 
   const suggestions = useMemo(() => buildSuggestions(index, lang, 3), [index, lang]);
 
@@ -78,7 +81,7 @@ export function Home() {
 
   return (
     <section className="view">
-      {/* Header: course name + streak pill (only when >= 1) */}
+      {/* Header: course name + streak pill + switch sample course */}
       <header className="home-head">
         <div className="home-title-row">
           <h1 tabIndex={-1}>{settings.courseName || t.home_default_course}</h1>
@@ -89,6 +92,15 @@ export function Home() {
             </span>
           )}
         </div>
+        <button
+          type="button"
+          className="btn sm"
+          disabled={Boolean(busy?.startsWith('sample:'))}
+          onClick={() => setPickerOpen(true)}
+        >
+          <ArrowLeftRight size={14} strokeWidth={1.85} aria-hidden="true" />
+          {t.course_switch}
+        </button>
       </header>
 
       {/* Three animated SVG progress rings */}
@@ -279,6 +291,8 @@ export function Home() {
           </div>
         </div>
       </section>
+
+      {pickerOpen && <CoursePickerDialog mode="replace" onClose={() => setPickerOpen(false)} />}
     </section>
   );
 }

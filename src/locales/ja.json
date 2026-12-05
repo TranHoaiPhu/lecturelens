@@ -210,5 +210,22 @@
   "sem_rail_keyword": "キーワード",
   "sem_tooltip": "端末内で動く多言語モデル(約118 MB、Hugging Faceから一度だけ取得してキャッシュ。資料が端末の外に出ることはありません)。",
   "sem_match_badge": "意味で一致",
-  "sem_toggle_label": "端末内のセマンティック検索"
+  "sem_toggle_label": "端末内のセマンティック検索",
+  "course_picker_title": "サンプルコースを選ぶ",
+  "course_picker_sub": "各コースに講義3回分と過去問サンプル1件が含まれます。",
+  "course_meta_bundle": "講義3回 + 過去問",
+  "course_switch": "サンプルコースを切替",
+  "course_add": "別のコースを追加",
+  "course_active": "選択中",
+  "course_loading": "読み込み中…",
+  "course_dialog_title_switch": "サンプルコースを切替",
+  "course_dialog_title_add": "別のコースを追加",
+  "course_switch_confirm": "「{name}」に切り替えますか？現在のサンプル資料は置き換えられ、学習履歴はリセットされます。",
+  "course_attr_original": "LectureLensオリジナル",
+  "course_doc_lang": "{code}資料",
+  "set_credits": "クレジット・出典",
+  "set_credits_body": "国際サンプルコースはWikipediaからの抜粋（CC BY-SA 4.0、抜粋・見出し再番号付け・数式除去）です。ベトナム語DSAコースと全サンプル試験はLectureLensチーム作成（MITライセンス）です。MIT OCWは使用していません。",
+  "set_credits_sources": "Wikipedia出典記事",
+  "lib_stat_lectures": "講義",
+  "lib_stat_exams": "過去問"
 }

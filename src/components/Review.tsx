@@ -33,8 +33,19 @@ export function Review({ embedded = false }: { embedded?: boolean }) {
     const have = new Set(progress.cards.map((c) => c.id));
     const fresh = facts
       .filter((f) => f.kind === 'definition')
-      .map((f) =>
-        newCard('def-' + f.term, t.rev_def_prompt(f.term!), f.sentence, f.chunk.topic, {
+      .map((f) => {
+        const term = f.term!;
+        const enPlural = /(?:s|ia)$/i.test(term) && !/(?:sis|us|ss|ics|as)$/i.test(term);
+        const esPlural = /^(?:los|las)\b/i.test(term) || (/(?:s)$/i.test(term) && !/(?:sis|is)$/i.test(term));
+        const front =
+          f.lang === 'vi'
+            ? `${term} là gì?`
+            : f.lang === 'es'
+              ? `${esPlural ? '¿Qué son' : '¿Qué es'} ${term.toLowerCase()}?`
+              : f.lang === 'fr'
+                ? `Qu'est-ce que ${term.toLowerCase()} ?`
+                : `${enPlural ? 'What are' : 'What is'} ${term}?`;
+        return newCard('def-' + f.term, front, f.sentence, f.chunk.topic, {
           n: 1,
           chunkId: f.chunk.id,
           docId: f.chunk.docId,
@@ -44,8 +55,8 @@ export function Review({ embedded = false }: { embedded?: boolean }) {
           snippet: f.sentence,
           start: f.start,
           end: f.end,
-        }),
-      )
+        });
+      })
       .filter((c) => !have.has(c.id));
     setProgress((p) => ({ ...p, cards: [...p.cards, ...fresh] }));
     setBuilt(fresh.length);
