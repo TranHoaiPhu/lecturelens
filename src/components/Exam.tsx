@@ -16,6 +16,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useApp, stripNum } from '../ctx';
+import type { Lang } from '../i18n';
 import { generateExam, gradeQuestion, type Response } from '../lib/questions';
 import { percent, weaknessWeight } from '../lib/mastery';
 import { newCard } from '../lib/srs';
@@ -32,9 +33,8 @@ interface Sheet {
 
 const KEY = 'lecturelens.exam.v1';
 
-function fmt(x: number, lang: string) {
-  const s = Number.isInteger(x) ? String(x) : x.toFixed(2).replace(/0$/, '');
-  return lang === 'vi' ? s.replace('.', ',') : s;
+function fmt(x: number, lang: Lang) {
+  return new Intl.NumberFormat(lang, { maximumFractionDigits: 2, useGrouping: false }).format(x);
 }
 
 function isAnswered(val: Response): boolean {

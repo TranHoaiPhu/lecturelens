@@ -14,6 +14,7 @@
   "dependencies": {
     "@fontsource/be-vietnam-pro": "^5.1.0",
     "@fontsource/source-serif-4": "^5.1.0",
+    "@huggingface/transformers": "^3.8.1",
     "idb-keyval": "^6.2.1",
     "lucide-react": "^1.87.0",
     "pdfjs-dist": "^5.4.0",

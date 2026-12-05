@@ -16,7 +16,7 @@ const GRADE_COLORS: Record<Grade, string> = {
 };
 
 export function Review({ embedded = false }: { embedded?: boolean }) {
-  const { t, lang, progress, setProgress, index } = useApp();
+  const { t, progress, setProgress, index } = useApp();
   const [shown, setShown] = useState(false);
   const [built, setBuilt] = useState<number | null>(null);
   const [now, setNow] = useState(Date.now());
@@ -34,7 +34,7 @@ export function Review({ embedded = false }: { embedded?: boolean }) {
     const fresh = facts
       .filter((f) => f.kind === 'definition')
       .map((f) =>
-        newCard('def-' + f.term, lang === 'vi' ? `${f.term} là gì?` : `What is ${f.term}?`, f.sentence, f.chunk.topic, {
+        newCard('def-' + f.term, t.rev_def_prompt(f.term!), f.sentence, f.chunk.topic, {
           n: 1,
           chunkId: f.chunk.id,
           docId: f.chunk.docId,

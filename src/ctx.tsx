@@ -6,6 +6,7 @@ import type { ExamStyle } from './lib/style';
 import type { TopicStat } from './lib/mastery';
 import type { Citation, DocRec } from './lib/types';
 import type { LlmProvider } from './lib/llm';
+import type { Embedder, EmbedState } from './lib/embedder';
 import type { Progress, Settings } from './store';
 import type { useDocs } from './store';
 
@@ -43,6 +44,9 @@ export interface AppCtx {
   progress: Progress;
   setProgress: (f: (p: Progress) => Progress) => void;
   llm: LlmProvider | null;
+  embedder: Embedder | null;
+  embedState: EmbedState;
+  chunkVectors: ReadonlyMap<string, Float32Array>;
   go: (target: NavTarget, opts?: NavOpts) => void;
   pending: PendingNav;
   clearPending: () => void;
@@ -92,7 +96,12 @@ export function sectionNum(topic: string) {
   return /^\s*([\dIVX]+(\.\d+)*)/.exec(topic)?.[1] ?? '';
 }
 
-export function buildSuggestions(index: Bm25Index, lang: Lang, max = 4): string[] {
+// Offline BM25 stopword folding supports Vietnamese and English, so suggestions
+// use Vietnamese stems for 'vi' and English/keyword stems for all other UI locales.
+export function buildSuggestions(index: Bm25Index, _uiLang: Lang, max = 4): string[] {
+  // Suggestions are phrased in the documents' language so they read naturally and match lexically.
+  const sample = index.chunks.slice(0, 12).map((c) => c.text).join(' ');
+  const lang = /[ăâđêôơưạảấầẩẫậắằẳẵặẹẻẽếềểễệỉịọỏốồổỗộớờởỡợụủứừửữựỳỵỷỹ]/i.test(sample) ? 'vi' : 'en';
   const facts = extractFacts(index.chunks).filter((f) => f.kind === 'definition');
   const defs = facts
     .filter((_, i) => i % 3 === 1)

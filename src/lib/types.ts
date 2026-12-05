@@ -43,6 +43,7 @@ export interface Citation {
 export interface Answer {
   status: 'answered' | 'not_found';
   mode: 'offline' | 'llm';
+  semantic?: boolean;
   parts: { text: string; cites: number[] }[];
   citations: Citation[];
   confidence: number; // 0..1

@@ -19,17 +19,21 @@ import {
   type PracticeTab,
   type View,
 } from './ctx';
-import { DICTS } from './i18n';
+import { useI18n } from './i18n';
 import { useDocs, useProgress, useSettings, type Progress } from './store';
 import { buildIndex } from './lib/search';
 import { learnStyle } from './lib/style';
 import { topicStats } from './lib/mastery';
 import { dueCards } from './lib/srs';
 import { GeminiProvider } from './lib/llm';
+import { WorkerEmbedder, createIdbVectorCache, type EmbedState } from './lib/embedder';
+import { indexChunkVectors } from './lib/hybrid';
 import { ingestPdf } from './ingest';
 import type { Citation } from './lib/types';
 import { transitionView } from './viewTransition';
-import { Segmented } from './components/ui';
+import { LangPicker } from './components/ui';
+import { applyTheme, subscribeSystemTheme } from './themes';
+import { ThemeMenu } from './components/ThemePicker';
 import { Home } from './components/Home';
 import { Ask } from './components/Ask';
 import { Practice } from './components/Practice';
@@ -37,6 +41,7 @@ import { TopicMap } from './components/TopicMap';
 import { Materials } from './components/Materials';
 import { SettingsView } from './components/Settings';
 import { SourceDrawer } from './components/SourceDrawer';
+import { AiStatusChip } from './components/AiStatusChip';
 
 function initialRoute(): { view: View; practiceTab: PracticeTab } {
   const r = resolveNav(new URLSearchParams(location.search).get('view'));
@@ -54,8 +59,12 @@ export default function App() {
   const [source, setSource] = useState<Citation | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const nonceRef = useRef(0);
+  const embedderRef = useRef<WorkerEmbedder | null>(null);
+  const vectorCacheRef = useRef(createIdbVectorCache());
+  const [embedState, setEmbedState] = useState<EmbedState>({ status: 'idle', progress: 0, indexed: 0, total: 0 });
+  const [chunkVectors, setChunkVectors] = useState<ReadonlyMap<string, Float32Array>>(() => new Map());
 
-  const t = DICTS[settings.lang];
+  const { t, loadedLang } = useI18n(settings.lang);
   const docs = docsApi.docs;
 
   const index = useMemo(() => buildIndex(docs), [docs]);
@@ -101,6 +110,113 @@ export default function App() {
     document.documentElement.lang = settings.lang;
   }, [settings.lang]);
 
+  useEffect(() => {
+    applyTheme(settings.theme);
+    if (settings.theme !== 'system') return;
+    return subscribeSystemTheme(() => applyTheme('system'));
+  }, [settings.theme]);
+  // Lazy-load the on-device multilingual embedding model only after documents exist
+  // and the browser is idle, and only when the user has semantic search enabled.
+  useEffect(() => {
+    if (!settings.semanticSearch) {
+      embedderRef.current?.dispose();
+      embedderRef.current = null;
+      setChunkVectors(new Map());
+      setEmbedState({ status: 'idle', progress: 0, indexed: 0, total: 0 });
+      return;
+    }
+
+    if (!index.chunks.length) {
+      setChunkVectors(new Map());
+      return;
+    }
+
+    let cancelled = false;
+    const ctrl = new AbortController();
+    let unsub: (() => void) | null = null;
+    const chunks = index.chunks;
+
+    const start = async () => {
+      if (cancelled) return;
+      const emb = (embedderRef.current ??= new WorkerEmbedder());
+      const alreadyReady = emb.getState().status === 'ready';
+      if (!alreadyReady) {
+        setEmbedState({ status: 'loading', progress: emb.getState().progress, indexed: 0, total: chunks.length });
+      }
+      unsub = emb.subscribe((s) => {
+        if (cancelled) return;
+        if (s.status === 'loading') {
+          setEmbedState((prev) => ({
+            ...prev,
+            status: 'loading',
+            progress: Math.min(99, s.progress),
+            total: chunks.length,
+          }));
+        } else if (s.status === 'error') {
+          setEmbedState({ status: 'error', progress: 0, indexed: 0, total: chunks.length, error: s.error });
+        }
+      });
+
+      const ok = await emb.warmup();
+      if (cancelled) return;
+      if (!ok) {
+        const s = emb.getState();
+        setEmbedState({ status: 'error', progress: 0, indexed: 0, total: chunks.length, error: s.error });
+        return;
+      }
+
+      try {
+        const vecs = await indexChunkVectors(chunks, emb, vectorCacheRef.current, {
+          batchSize: 8,
+          signal: ctrl.signal,
+          onProgress: (indexed, total) => {
+            if (cancelled) return;
+            if (!alreadyReady) {
+              const idxPct = 95 + Math.round((indexed / Math.max(1, total)) * 4);
+              setEmbedState((prev) => ({
+                ...prev,
+                status: 'loading',
+                progress: Math.max(prev.progress, Math.min(99, idxPct)),
+                indexed,
+                total,
+              }));
+            }
+          },
+        });
+        if (cancelled) return;
+        setChunkVectors(vecs);
+        setEmbedState({ status: 'ready', progress: 100, indexed: vecs.size, total: chunks.length });
+      } catch (err) {
+        if (cancelled) return;
+        setEmbedState({
+          status: 'error',
+          progress: 0,
+          indexed: 0,
+          total: chunks.length,
+          error: err instanceof Error ? err.message : String(err),
+        });
+      }
+    };
+
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    const idleId = w.requestIdleCallback
+      ? w.requestIdleCallback(() => void start(), { timeout: 2000 })
+      : window.setTimeout(() => void start(), 300);
+
+    return () => {
+      cancelled = true;
+      ctrl.abort();
+      unsub?.();
+      if (w.cancelIdleCallback) w.cancelIdleCallback(idleId);
+      else window.clearTimeout(idleId);
+    };
+  }, [settings.semanticSearch, index]);
+
+  useEffect(() => () => embedderRef.current?.dispose(), []);
+
   const viewTitle: Record<View, string> = {
     home: docs.length ? settings.courseName || t.nav_home : t.onb_title,
     ask: t.nav_ask,
@@ -112,7 +228,7 @@ export default function App() {
 
   useEffect(() => {
     document.title = `${viewTitle[view]} — LectureLens`;
-  }, [view, practiceTab, settings.lang, settings.courseName, docs.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [view, practiceTab, settings.lang, loadedLang, settings.courseName, docs.length]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const clearPending = useCallback(() => setPending({}), []);
 
@@ -150,6 +266,9 @@ export default function App() {
     progress,
     setProgress,
     llm,
+    embedder: settings.semanticSearch ? embedderRef.current : null,
+    embedState,
+    chunkVectors,
     go,
     pending,
     clearPending,
@@ -167,7 +286,7 @@ export default function App() {
 
   return (
     <Ctx.Provider value={ctx}>
-      <div className="shell">
+      <div className="shell" data-lang={loadedLang}>
         <a href="#main-content" className="skip-link visually-hidden">
           {t.skip_to_content}
         </a>
@@ -209,6 +328,34 @@ export default function App() {
               <span className={`status-dot${llm ? ' llm' : ''}`} aria-hidden="true" />
               <span>{llm ? t.mode_llm : t.mode_offline}</span>
             </div>
+            <div
+              className="rail-status ai-rail-status"
+              title={`${
+                settings.semanticSearch && embedState.status === 'loading'
+                  ? t.sem_status_loading(embedState.progress)
+                  : settings.semanticSearch && embedState.status === 'ready'
+                    ? t.sem_status_ready
+                    : t.sem_status_keyword
+              } — ${t.sem_tooltip}`}
+            >
+              <span
+                className={`status-dot${
+                  settings.semanticSearch && embedState.status === 'loading'
+                    ? ' loading'
+                    : settings.semanticSearch && embedState.status === 'ready'
+                      ? ''
+                      : ' muted'
+                }`}
+                aria-hidden="true"
+              />
+              <span>
+                {settings.semanticSearch && embedState.status === 'loading'
+                  ? t.sem_rail_loading(embedState.progress)
+                  : settings.semanticSearch && embedState.status === 'ready'
+                    ? t.sem_rail_ready
+                    : t.sem_rail_keyword}
+              </span>
+            </div>
             <span className="rail-shield" title={t.disclaimer_short} aria-hidden="true">
               <ShieldCheck size={16} strokeWidth={1.75} />
             </span>
@@ -235,6 +382,7 @@ export default function App() {
             </div>
 
             <div className="topbar-actions">
+              {docs.length > 0 && <AiStatusChip className="topbar-ai-chip" />}
               <button
                 type="button"
                 className={`topbar-btn${view === 'materials' ? ' active' : ''}`}
@@ -260,15 +408,12 @@ export default function App() {
                 <span className="topbar-label">{t.nav_settings}</span>
               </button>
 
-              <Segmented
+              <ThemeMenu t={t} value={settings.theme} onChange={(theme) => updateSettings({ theme })} />
+
+              <LangPicker
                 ariaLabel={t.set_lang}
-                size="sm"
                 value={settings.lang}
                 onChange={(lang) => updateSettings({ lang })}
-                options={[
-                  { value: 'vi', label: 'VI' },
-                  { value: 'en', label: 'EN' },
-                ]}
               />
             </div>
           </header>

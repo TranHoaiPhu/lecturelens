@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { get, set, del, keys } from 'idb-keyval';
 import type { Attempt, Card, DocRec } from './lib/types';
-import type { Lang } from './i18n';
+import { detectLang, loadDict, parseLang, type Lang } from './i18n';
+import { isThemePref, type ThemePref } from './themes';
 
 export interface Settings {
   lang: Lang;
+  theme: ThemePref;
   ai: 'offline' | 'gemini';
   geminiKey: string;
   geminiModel: string;
   courseName: string;
+  semanticSearch: boolean;
 }
 
 export interface Progress {
@@ -21,11 +24,13 @@ const SETTINGS_KEY = 'lecturelens.settings.v1';
 const PROGRESS_KEY = 'lecturelens.progress.v1';
 
 const defaultSettings: Settings = {
-  lang: 'vi',
+  lang: 'en',
+  theme: 'system',
   ai: 'offline',
   geminiKey: '',
   geminiModel: 'gemini-2.5-flash-lite',
   courseName: '',
+  semanticSearch: true,
 };
 
 function load<T>(k: string, d: T): T {
@@ -37,12 +42,33 @@ function load<T>(k: string, d: T): T {
   }
 }
 
+function browserLang(): Lang {
+  if (typeof navigator === 'undefined') return 'en';
+  const list = navigator.languages?.length ? navigator.languages : navigator.language ? [navigator.language] : [];
+  return detectLang(list);
+}
+
+function loadSettings(): Settings {
+  let stored: Partial<Settings> | null = null;
+  try {
+    const v = localStorage.getItem(SETTINGS_KEY);
+    if (v) stored = JSON.parse(v) as Partial<Settings>;
+  } catch {
+    stored = null;
+  }
+  const q = parseLang(new URLSearchParams(location.search).get('lang'));
+  const storedLang = parseLang(stored?.lang);
+  const lang: Lang = q ?? storedLang ?? browserLang();
+  const qTheme = new URLSearchParams(location.search).get('theme');
+  const theme: ThemePref = isThemePref(qTheme) ? qTheme : isThemePref(stored?.theme) ? stored.theme : defaultSettings.theme;
+  if (typeof document !== 'undefined') document.documentElement.lang = lang;
+  // Start lazy locale chunk fetch immediately if needed
+  void loadDict(lang);
+  return { ...defaultSettings, ...(stored ?? {}), lang, theme };
+}
+
 export function useSettings() {
-  const [s, setS] = useState<Settings>(() => {
-    const st = load(SETTINGS_KEY, defaultSettings);
-    const q = new URLSearchParams(location.search).get('lang');
-    return q === 'en' || q === 'vi' ? { ...st, lang: q } : st;
-  });
+  const [s, setS] = useState<Settings>(loadSettings);
   useEffect(() => localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)), [s]);
   const update = useCallback((p: Partial<Settings>) => setS((x) => ({ ...x, ...p })), []);
   return [s, update] as const;

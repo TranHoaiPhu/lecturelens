@@ -1,14 +1,19 @@
 import { useId, useState } from 'react';
-import { Globe, KeyRound, PlugZap, ShieldCheck, Sparkles, Trash2, WifiOff } from 'lucide-react';
+import { ChevronDown, Globe, KeyRound, Palette, PlugZap, ShieldCheck, Sparkles, Trash2, WifiOff } from 'lucide-react';
 import { useApp } from '../ctx';
+import { LANGS, LOCALE_INFO, type Lang } from '../i18n';
 import { GeminiProvider } from '../lib/llm';
-import { Card, Segmented } from './ui';
+import { ThemeCards } from './ThemePicker';
+import { AiStatusChip } from './AiStatusChip';
+import { Card } from './ui';
 
 export function SettingsView() {
   const { t, settings, updateSettings, docsApi, setProgress } = useApp();
   const [test, setTest] = useState<string | null>(null);
+  const langId = useId();
   const keyId = useId();
   const modelId = useId();
+  const semanticId = useId();
 
   return (
     <section className="view">
@@ -25,15 +30,37 @@ export function SettingsView() {
             </span>
             <h2>{t.set_lang}</h2>
           </div>
-          <Segmented
-            ariaLabel={t.set_lang}
-            value={settings.lang}
-            onChange={(lang) => updateSettings({ lang })}
-            options={[
-              { value: 'vi', label: 'Tiếng Việt' },
-              { value: 'en', label: 'English' },
-            ]}
-          />
+          <div className="field lang-select-field">
+            <label htmlFor={langId} className="visually-hidden">
+              {t.set_lang}
+            </label>
+            <div className="select-wrap">
+              <select
+                id={langId}
+                className="select-control"
+                value={settings.lang}
+                onChange={(e) => updateSettings({ lang: e.target.value as Lang })}
+              >
+                {LANGS.map((code) => (
+                  <option key={code} value={code} lang={code}>
+                    {LOCALE_INFO[code].nativeName}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={16} strokeWidth={2} className="select-chev" aria-hidden="true" />
+            </div>
+          </div>
+        </Card>
+
+        {/* Appearance */}
+        <Card as="section">
+          <div className="settings-card-head">
+            <span className="settings-icon" aria-hidden="true">
+              <Palette size={19} strokeWidth={1.75} />
+            </span>
+            <h2>{t.theme_title}</h2>
+          </div>
+          <ThemeCards t={t} value={settings.theme} onChange={(theme) => updateSettings({ theme })} />
         </Card>
 
         {/* AI mode */}
@@ -77,6 +104,24 @@ export function SettingsView() {
                 <span className="radio-card-desc">{t.set_ai_llm_desc}</span>
               </span>
             </label>
+          </div>
+
+          <div className="semantic-setting">
+            <div className="semantic-setting-row">
+              <label className="switch-field" htmlFor={semanticId}>
+                <input
+                  id={semanticId}
+                  type="checkbox"
+                  role="switch"
+                  className="switch-input"
+                  checked={settings.semanticSearch}
+                  onChange={(e) => updateSettings({ semanticSearch: e.target.checked })}
+                />
+                <span>{t.sem_toggle_label}</span>
+              </label>
+              <AiStatusChip />
+            </div>
+            <p className="semantic-setting-desc">{t.sem_tooltip}</p>
           </div>
 
           {settings.ai === 'gemini' && (

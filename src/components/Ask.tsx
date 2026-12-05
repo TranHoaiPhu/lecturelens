@@ -3,6 +3,7 @@ import {
   ArrowUp,
   BookmarkCheck,
   BookmarkPlus,
+  Cpu,
   FolderOpen,
   MessageCircleQuestion,
   Search,
@@ -11,10 +12,11 @@ import {
   WifiOff,
 } from 'lucide-react';
 import { buildSuggestions, useApp } from '../ctx';
-import { answerOffline, answerWithLlm } from '../lib/answer';
+import { answerHybrid, answerOffline, answerWithLlm } from '../lib/answer';
 import { newCard } from '../lib/srs';
 import { words } from '../lib/text';
 import type { Answer } from '../lib/types';
+import { AiStatusChip } from './AiStatusChip';
 import { CiteMark, shortDocTitle, SourceQuote } from './Cite';
 import { EmptyState, IconButton, StatChip } from './ui';
 
@@ -25,7 +27,23 @@ interface QA {
 }
 
 export function Ask() {
-  const { t, lang, index, llm, pending, clearPending, openSource, setProgress, progress, go, docs } = useApp();
+  const {
+    t,
+    lang,
+    settings,
+    index,
+    llm,
+    embedder,
+    embedState,
+    chunkVectors,
+    pending,
+    clearPending,
+    openSource,
+    setProgress,
+    progress,
+    go,
+    docs,
+  } = useApp();
   const [q, setQ] = useState(pending.query ?? '');
   const [log, setLog] = useState<QA[]>([]);
   const [thinking, setThinking] = useState(false);
@@ -36,13 +54,23 @@ export function Ask() {
     const qq = question.trim();
     if (!qq) return;
     setThinking(true);
+    const semanticOpts =
+      settings.semanticSearch && embedState.status === 'ready' && embedder && chunkVectors.size > 0
+        ? { embedder, vectors: chunkVectors }
+        : null;
     let a: Answer;
     let err: string | undefined;
     try {
-      a = llm ? await answerWithLlm(index, qq, llm, lang) : answerOffline(index, qq);
+      if (llm) {
+        a = await answerWithLlm(index, qq, llm, lang, semanticOpts);
+      } else if (semanticOpts) {
+        a = await answerHybrid(index, qq, semanticOpts);
+      } else {
+        a = answerOffline(index, qq);
+      }
     } catch (e) {
-      err = (e as Error).message;
-      a = answerOffline(index, qq);
+      if (llm) err = (e as Error).message;
+      a = semanticOpts ? await answerHybrid(index, qq, semanticOpts) : answerOffline(index, qq);
     }
     setLog((l) => [{ q: qq, a, err }, ...l]);
     setThinking(false);
@@ -86,7 +114,17 @@ export function Ask() {
   return (
     <section className="view">
       <header className="view-head">
-        <h1 tabIndex={-1}>{t.ask_title}</h1>
+        <div className="view-head-row">
+          <h1 tabIndex={-1}>{t.ask_title}</h1>
+          <div className="ask-status-chips">
+            <StatChip
+              tone={llm ? 'amber' : 'neutral'}
+              icon={llm ? <Sparkles size={13} strokeWidth={1.75} /> : <WifiOff size={13} strokeWidth={1.75} />}
+              label={llm ? t.ask_llm_note : t.ask_offline_note}
+            />
+            <AiStatusChip />
+          </div>
+        </div>
       </header>
 
       <div className="ask-stack">
@@ -174,6 +212,15 @@ export function Ask() {
                         }
                         label={item.a.mode === 'llm' ? t.ask_llm_note : t.ask_offline_note}
                       />
+
+                      {item.a.semantic && (
+                        <StatChip
+                          tone="primary"
+                          icon={<Cpu size={13} strokeWidth={1.75} />}
+                          label={t.sem_match_badge}
+                          title={t.sem_tooltip}
+                        />
+                      )}
 
                       <span className="meter" title={`${t.ask_confidence}: ${pct}%`}>
                         {t.ask_confidence}

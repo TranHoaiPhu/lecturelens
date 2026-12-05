@@ -1,424 +1,305 @@
-export type Lang = 'vi' | 'en';
+import { useEffect, useState } from 'react';
+import enRaw from './locales/en.json';
+import viRaw from './locales/vi.json';
+import { LANGS, LOCALE_INFO, detectLang, matchLang, parseLang, type Lang, type LocaleInfo } from './lib/lang';
 
-const vi = {
-  tagline: 'Ôn thi từ chính bài giảng của bạn',
-  skip_to_content: 'Chuyển đến nội dung chính',
-  nav_primary: 'Điều hướng chính',
-  nav_home: 'Trang chủ',
-  nav_ask: 'Hỏi đáp',
-  nav_practice: 'Luyện tập',
-  nav_progress: 'Tiến độ',
-  nav_library: 'Tài liệu',
-  nav_exam: 'Đề thi',
-  nav_map: 'Tiến độ',
-  nav_review: 'Thẻ ôn',
-  nav_settings: 'Cài đặt',
-  mode_offline: 'Ngoại tuyến',
-  mode_llm: 'Gemini',
-  disclaimer_short: 'Công cụ hỗ trợ học tập · có thể sai · không dùng trong phòng thi.',
+export { LANGS, LOCALE_INFO, detectLang, matchLang, parseLang };
+export type { Lang, LocaleInfo };
 
-  // Onboarding
-  onb_title: 'Ôn thi từ chính bài giảng của bạn',
-  onb_sub: 'Hỏi gì cũng có trích dẫn đúng trang.',
-  onb_hero_alt: 'Sinh viên ôn tập với các trang bài giảng đi qua kính lúp',
-  onb_sample: 'Dùng khóa học mẫu',
-  onb_upload: 'Tải PDF lên',
-  onb_step1_title: '1 · Thêm tài liệu',
-  onb_step1_cap: 'Kéo thả bài giảng và đề cũ.',
-  onb_step2_title: '2 · Hỏi & xem nguồn',
-  onb_step2_cap: 'Mọi đáp án kèm đúng số trang.',
-  onb_step3_title: '3 · Luyện đề, theo dõi tiến độ',
-  onb_step3_cap: 'Đề đúng kiểu, thẻ ôn SM-2.',
+export type RawDict = typeof enRaw;
+export type MessageKey = keyof RawDict;
 
-  // Home dashboard
-  home_default_course: 'Khóa học của bạn',
-  home_streak: (n: number) => `${n} ngày`,
-  home_ring_mastery: 'Nắm vững',
-  home_ring_today: 'Ôn hôm nay',
-  home_ring_exams: 'Đề đã làm',
-  home_ring_topics: (done: number, total: number) => `Đã luyện ${done}/${total} mục`,
-  home_ring_unpractised: 'Chưa luyện',
-  home_ring_due: (n: number) => `${n} thẻ đến hạn`,
-  home_ring_done_today: 'Xong hôm nay',
-  home_ring_no_cards: 'Chưa có thẻ',
-  home_ring_last_score: (pct: number) => `${pct}% gần nhất`,
-  home_ring_no_exam: 'Chưa làm đề',
-  home_next_kicker: 'Bước tiếp theo',
-  home_next_review_title: (n: number, min: number) => `Ôn ${n} thẻ · ~${min} phút`,
-  home_next_review_desc: 'Lặp lại ngắt quãng giúp nhớ lâu hơn.',
-  home_next_review_cta: (n: number) => `Ôn ${n} thẻ`,
-  home_next_exam_title: 'Làm đề đầu tiên',
-  home_next_exam_desc: 'Tìm nhanh chủ đề còn yếu.',
-  home_next_exam_cta: 'Tạo đề',
-  home_next_ask_title: 'Hỏi một câu',
-  home_next_ask_desc: 'Tra cứu nhanh kèm trích dẫn trang.',
-  home_next_ask_cta: 'Hỏi ngay',
-  home_weak_title: 'Chủ đề cần ôn',
-  home_topics_start_title: 'Luyện nhanh theo mục',
-  home_weak_all_solid: 'Mọi chủ đề đã luyện đều vững.',
-  home_quick_ask: 'Hỏi nhanh',
-  home_materials_title: 'Tài liệu',
-  home_manage: 'Quản lý',
-  home_see_all: 'Xem tất cả',
+type ParamKind = 'number' | 'string';
+type ParamEntry = readonly [name: string, kind: ParamKind];
+type ArgFor<E> = E extends readonly [string, 'number'] ? number : string;
+type ArgsFor<S extends readonly ParamEntry[]> = { [I in keyof S]: ArgFor<S[I]> };
 
-  // Materials
-  lib_kicker: 'Tài liệu',
-  lib_title: 'Tài liệu khóa học',
-  lib_lede: 'Chỉ dùng những tệp bạn tải lên.',
-  lib_empty_title: 'Chưa có tài liệu',
-  lib_empty_body: 'Tải bài giảng PDF hoặc dùng khóa học mẫu để bắt đầu.',
-  lib_sample: 'Dùng khóa học mẫu',
-  lib_upload: 'Tải PDF lên',
-  lib_drop: 'Kéo thả hoặc chọn tệp',
-  lib_drop_hint: 'PDF, Markdown/TXT chạy ngoại tuyến · ảnh cần khóa Gemini.',
-  lib_pages: 'trang',
-  lib_passages: 'đoạn',
-  lib_topics: 'mục',
-  lib_exam_badge: 'Đề thi cũ',
-  lib_lecture_badge: 'Bài giảng',
-  lib_remove: 'Gỡ tài liệu',
-  lib_mark_exam: 'Đánh dấu đề thi',
-  lib_mark_lecture: 'Đánh dấu bài giảng',
-  lib_processing: 'Đang đọc',
-  lib_image_needs_key: 'Ảnh cần khóa Gemini (Cài đặt) để đọc chữ.',
-  lib_failed: 'Không đọc được tệp',
-  lib_no_text: 'PDF bản scan chưa có lớp chữ; hãy dùng ảnh với khóa Gemini.',
-  lib_course_name: 'Tên khóa học',
-  lib_stats: 'Tổng quan',
+/** Positional parameter order and types for template keys (declared once). */
+export const PARAM_SCHEMA = {
+  home_streak: [['n', 'number']],
+  home_ring_topics: [
+    ['done', 'number'],
+    ['total', 'number'],
+  ],
+  home_ring_due: [['n', 'number']],
+  home_ring_last_score: [['pct', 'number']],
+  home_next_review_title: [
+    ['n', 'number'],
+    ['min', 'number'],
+  ],
+  home_next_review_cta: [['n', 'number']],
+  exam_mix: [
+    ['m', 'number'],
+    ['t', 'number'],
+    ['e', 'number'],
+    ['d', 'number'],
+  ],
+  exam_answered: [
+    ['done', 'number'],
+    ['total', 'number'],
+  ],
+  exam_added_cards: [['n', 'number']],
+  rev_due: [['n', 'number']],
+  rev_total: [['n', 'number']],
+  rev_built: [['n', 'number']],
+  rev_def_prompt: [['term', 'string']],
+  sem_status_loading: [['pct', 'number']],
+  sem_rail_loading: [['pct', 'number']],
+} as const satisfies Partial<Record<MessageKey, readonly ParamEntry[]>>;
 
-  // Ask
-  ask_kicker: 'Hỏi đáp',
-  ask_title: 'Hỏi từ bài giảng',
-  ask_placeholder: 'Hỏi bất cứ điều gì trong tài liệu…',
-  ask_button: 'Hỏi',
-  ask_try: 'Thử hỏi',
-  ask_sources: 'Nguồn trích dẫn',
-  ask_nearest: 'Đoạn gần nhất',
-  ask_not_found: 'Không có trong tài liệu',
-  ask_not_found_hint: 'LectureLens không đoán ngoài bài giảng của bạn.',
-  ask_offline_note: 'Ngoại tuyến',
-  ask_llm_note: 'Gemini',
-  ask_confidence: 'Độ khớp',
-  ask_save_card: 'Lưu thẻ',
-  ask_saved: 'Đã lưu',
-  ask_open_source: 'Xem trang',
-  ask_need_docs: 'Thêm tài liệu để bắt đầu hỏi đáp.',
-  ask_thinking: 'Đang tìm…',
-  page: 'tr.',
+type ParamKey = keyof typeof PARAM_SCHEMA;
 
-  // Practice & Exam
-  practice_title: 'Luyện tập',
-  practice_tabs: 'Chế độ luyện tập',
-  exam_kicker: 'Đề thi',
-  exam_title: 'Đề luyện tập',
-  exam_style_from: 'Theo đề',
-  exam_style_default: 'Cấu trúc mặc định',
-  exam_mcq_short: 'trắc nghiệm',
-  exam_tf_short: 'đúng/sai',
-  exam_essay_short: 'tự luận',
-  exam_time_short: 'phút',
-  exam_mix: (m: number, t: number, e: number, d: number) => `${m} trắc nghiệm · ${t} đúng/sai · ${e} tự luận · ${d} phút`,
-  exam_length: 'Độ dài',
-  exam_len_real: 'Như đề thật',
-  exam_len_double: 'Gấp đôi',
-  exam_focus_weak: 'Ưu tiên chủ đề yếu',
-  exam_generate: 'Tạo đề',
-  exam_submit: 'Nộp bài',
-  exam_time: 'Thời gian',
-  exam_minutes: 'phút',
-  exam_q: 'Câu',
-  exam_points: 'điểm',
-  exam_true: 'Đúng',
-  exam_false: 'Sai',
-  exam_essay_ph: 'Viết câu trả lời…',
-  exam_result: 'Kết quả',
-  exam_score: 'Điểm',
-  exam_correct: 'Đúng',
-  exam_wrong: 'Chưa đúng',
-  exam_answer_is: 'Đáp án',
-  exam_key_ideas: 'Ý chính',
-  exam_missing: 'Còn thiếu',
-  exam_reference: 'Gợi ý đáp án',
-  exam_show_source: 'Xem nguồn',
-  exam_answered: (done: number, total: number) => `${done}/${total} câu`,
-  exam_added_cards: (n: number) => `Đã thêm ${n} câu sai vào thẻ ôn.`,
-  exam_essay_note: 'Tự luận chấm theo ý chính · mang tính tham khảo.',
-  exam_retry: 'Tạo đề mới',
-  exam_empty: 'Thêm bài giảng để tạo đề luyện tập.',
-  exam_unanswered: 'chưa làm',
-
-  // Progress / Topic map
-  map_kicker: 'Tiến độ',
-  map_title: 'Tiến độ học tập',
-  map_lede: 'Mỗi ô là một mục trong bài giảng.',
-  map_by_lecture: 'Theo bài giảng',
-  map_topics_grid: 'Bản đồ chủ đề',
-  map_unseen: 'Chưa luyện',
-  map_weak: 'Còn yếu',
-  map_shaky: 'Đang tiến bộ',
-  map_solid: 'Vững',
-  map_attempts: 'lượt',
-  map_focus: 'Ôn trước',
-  map_practice_topic: 'Luyện',
-  map_ask_topic: 'Hỏi',
-  map_none: 'Làm đề đầu tiên để bản đồ hiện màu.',
-
-  // Review
-  rev_kicker: 'Thẻ ôn',
-  rev_title: 'Thẻ ôn hôm nay',
-  rev_due: (n: number) => `${n} đến hạn`,
-  rev_total: (n: number) => `${n} thẻ`,
-  rev_show: 'Hiện đáp án',
-  rev_flip_hint: 'Nhấn thẻ hoặc Space để lật',
-  rev_flip_back: 'Xem câu hỏi',
-  rev_again: 'Quên',
-  rev_hard: 'Khó',
-  rev_good: 'Nhớ',
-  rev_easy: 'Dễ',
-  rev_done: 'Xong hết hôm nay',
-  rev_done_sub: 'Quay lại khi có thẻ đến hạn mới.',
-  rev_session_summary: 'Phiên vừa rồi',
-  rev_empty_title: 'Chưa có thẻ ôn',
-  rev_empty: 'Tạo từ bài giảng hoặc làm đề để tự thêm câu sai.',
-  rev_build: 'Tạo thẻ từ tài liệu',
-  rev_build_more: 'Tạo thêm thẻ',
-  rev_built: (n: number) => `Đã tạo ${n} thẻ.`,
-  rev_next: 'Lần tới',
-  rev_min: 'phút',
-  rev_day: 'ngày',
-
-  // Settings
-  set_kicker: 'Cài đặt',
-  set_title: 'Cài đặt',
-  set_lang: 'Ngôn ngữ',
-  set_ai: 'Chế độ AI',
-  set_ai_offline_desc: 'Mặc định. Tìm kiếm BM25 trong trình duyệt, không tốn phí.',
-  set_ai_llm_desc: 'Khóa Gemini riêng để diễn đạt tự nhiên và đọc ảnh chụp.',
-  set_key: 'Khóa API Gemini',
-  set_model: 'Mô hình',
-  set_test: 'Kiểm tra',
-  set_test_ok: 'Kết nối thành công.',
-  set_privacy: 'Quyền riêng tư',
-  set_privacy_body: 'Dữ liệu chỉ lưu trên trình duyệt của bạn, không gửi lên máy chủ LectureLens.',
-  set_reset: 'Xóa dữ liệu',
-  set_reset_confirm: 'Xóa tất cả tài liệu, thẻ và tiến độ?',
-
-  // Dialog / source
-  close: 'Đóng',
-  source_title: 'Nguồn trích dẫn',
-  source_text: 'Nội dung trang',
+export type T = {
+  [K in MessageKey]: K extends ParamKey ? (...args: ArgsFor<(typeof PARAM_SCHEMA)[K]>) => string : string;
 };
 
-type Dict = typeof vi;
+const VALID_PLURAL_SEL = /^(=[0-9]+|zero|one|two|few|many|other)$/;
+const pluralRulesCache = new Map<Lang, Intl.PluralRules>();
 
-const en: Dict = {
-  tagline: 'Study from your own lectures',
-  skip_to_content: 'Skip to main content',
-  nav_primary: 'Primary',
-  nav_home: 'Home',
-  nav_ask: 'Ask',
-  nav_practice: 'Practice',
-  nav_progress: 'Progress',
-  nav_library: 'Materials',
-  nav_exam: 'Exam',
-  nav_map: 'Progress',
-  nav_review: 'Cards',
-  nav_settings: 'Settings',
-  mode_offline: 'Offline',
-  mode_llm: 'Gemini',
-  disclaimer_short: 'Study aid · may be wrong · not for use in exams.',
+function getPluralRules(lang: Lang): Intl.PluralRules {
+  let pr = pluralRulesCache.get(lang);
+  if (!pr) {
+    pr = new Intl.PluralRules(lang);
+    pluralRulesCache.set(lang, pr);
+  }
+  return pr;
+}
 
-  // Onboarding
-  onb_title: 'Study from your own lectures',
-  onb_sub: 'Every answer cites the exact page.',
-  onb_hero_alt: 'Student studying at a desk with lecture pages flowing into a magnifying lens',
-  onb_sample: 'Try sample course',
-  onb_upload: 'Upload PDF',
-  onb_step1_title: '1 · Add materials',
-  onb_step1_cap: 'Drop lectures and past exams.',
-  onb_step2_title: '2 · Ask & verify',
-  onb_step2_cap: 'Every answer cites the exact page.',
-  onb_step3_title: '3 · Practise & track',
-  onb_step3_cap: 'Style-matched exams and SM-2 cards.',
+/** Find matching closing brace index for the `{` at `openIdx`, or -1 if unbalanced. */
+function findMatchingBrace(s: string, openIdx: number): number {
+  let depth = 0;
+  for (let i = openIdx; i < s.length; i++) {
+    if (s[i] === '{') depth++;
+    else if (s[i] === '}') {
+      depth--;
+      if (depth === 0) return i;
+    }
+  }
+  return -1;
+}
 
-  // Home dashboard
-  home_default_course: 'Your course',
-  home_streak: (n: number) => (n === 1 ? '1 day' : `${n} days`),
-  home_ring_mastery: 'Mastery',
-  home_ring_today: 'Today’s review',
-  home_ring_exams: 'Exams taken',
-  home_ring_topics: (done: number, total: number) => `${done}/${total} topics practised`,
-  home_ring_unpractised: 'Not started',
-  home_ring_due: (n: number) => `${n} due`,
-  home_ring_done_today: 'All caught up',
-  home_ring_no_cards: 'No cards yet',
-  home_ring_last_score: (pct: number) => `${pct}% latest`,
-  home_ring_no_exam: 'No exams yet',
-  home_next_kicker: 'Next step',
-  home_next_review_title: (n: number, min: number) => `Review ${n} cards · ~${min} min`,
-  home_next_review_desc: 'Spaced repetition keeps it fresh.',
-  home_next_review_cta: (n: number) => `Review ${n}`,
-  home_next_exam_title: 'Take your first exam',
-  home_next_exam_desc: 'Find weak topics in minutes.',
-  home_next_exam_cta: 'Start exam',
-  home_next_ask_title: 'Ask a question',
-  home_next_ask_desc: 'Get cited answers from your slides.',
-  home_next_ask_cta: 'Ask now',
-  home_weak_title: 'Weak topics',
-  home_topics_start_title: 'Practise by topic',
-  home_weak_all_solid: 'All practised topics look solid.',
-  home_quick_ask: 'Quick ask',
-  home_materials_title: 'Materials',
-  home_manage: 'Manage',
-  home_see_all: 'See all',
+/** Parse ICU-lite plural clauses (`one {...} other {...}`). */
+function parsePluralClauses(body: string): { clauses: Map<string, string>; error?: string } {
+  const clauses = new Map<string, string>();
+  let i = 0;
+  while (i < body.length) {
+    while (i < body.length && /\s/.test(body[i])) i++;
+    if (i >= body.length) break;
+    const selStart = i;
+    while (i < body.length && !/[\s{]/.test(body[i])) i++;
+    const sel = body.slice(selStart, i);
+    if (!VALID_PLURAL_SEL.test(sel)) {
+      return { clauses, error: `Invalid plural selector "${sel}"` };
+    }
+    while (i < body.length && /\s/.test(body[i])) i++;
+    if (body[i] !== '{') {
+      return { clauses, error: `Expected "{" after selector "${sel}"` };
+    }
+    const close = findMatchingBrace(body, i);
+    if (close === -1) {
+      return { clauses, error: `Unclosed "{" in plural clause "${sel}"` };
+    }
+    clauses.set(sel, body.slice(i + 1, close));
+    i = close + 1;
+  }
+  if (!clauses.has('other')) {
+    return { clauses, error: 'Missing required "other" plural clause' };
+  }
+  return { clauses };
+}
 
-  // Materials
-  lib_kicker: 'Materials',
-  lib_title: 'Course materials',
-  lib_lede: 'Only reads the files you add.',
-  lib_empty_title: 'No materials yet',
-  lib_empty_body: 'Upload lecture PDFs or try the sample course to start.',
-  lib_sample: 'Try sample course',
-  lib_upload: 'Upload PDF',
-  lib_drop: 'Drop or choose files',
-  lib_drop_hint: 'PDF and text run offline · photos need a Gemini key.',
-  lib_pages: 'pages',
-  lib_passages: 'passages',
-  lib_topics: 'sections',
-  lib_exam_badge: 'Past exam',
-  lib_lecture_badge: 'Lecture',
-  lib_remove: 'Remove file',
-  lib_mark_exam: 'Mark as exam',
-  lib_mark_lecture: 'Mark as lecture',
-  lib_processing: 'Reading',
-  lib_image_needs_key: 'Photos need a Gemini key (Settings) for OCR.',
-  lib_failed: 'Could not read file',
-  lib_no_text: 'Scanned PDF has no text layer; use photos with a Gemini key.',
-  lib_course_name: 'Course name',
-  lib_stats: 'Overview',
+/** Format a template string supporting `{name}` placeholders and ICU-lite `{n, plural, ...}`. */
+export function formatMessage(
+  template: string,
+  params: Record<string, string | number>,
+  lang: Lang,
+  poundVal?: number,
+): string {
+  let out = '';
+  let i = 0;
+  while (i < template.length) {
+    const ch = template[i];
+    if (ch === '#' && poundVal !== undefined) {
+      out += String(poundVal);
+      i++;
+      continue;
+    }
+    if (ch !== '{') {
+      out += ch;
+      i++;
+      continue;
+    }
+    const close = findMatchingBrace(template, i);
+    if (close === -1) {
+      out += template.slice(i);
+      break;
+    }
+    const inner = template.slice(i + 1, close).trim();
+    const pm = /^(\w+)\s*,\s*plural\s*,\s*([\s\S]+)$/.exec(inner);
+    if (pm) {
+      const varName = pm[1];
+      const num = Number(params[varName]);
+      const { clauses } = parsePluralClauses(pm[2]);
+      const branch =
+        clauses.get(`=${num}`) ??
+        clauses.get(getPluralRules(lang).select(num)) ??
+        clauses.get('other') ??
+        '';
+      out += formatMessage(branch, params, lang, num);
+    } else if (/^\w+$/.test(inner)) {
+      out += params[inner] !== undefined ? String(params[inner]) : `{${inner}}`;
+    } else {
+      out += template.slice(i, close + 1);
+    }
+    i = close + 1;
+  }
+  return out;
+}
 
-  // Ask
-  ask_kicker: 'Ask',
-  ask_title: 'Ask your lectures',
-  ask_placeholder: 'Ask anything in your materials…',
-  ask_button: 'Ask',
-  ask_try: 'Try asking',
-  ask_sources: 'Sources',
-  ask_nearest: 'Closest passages',
-  ask_not_found: 'Not in your lectures',
-  ask_not_found_hint: 'LectureLens never guesses beyond your uploaded files.',
-  ask_offline_note: 'Offline',
-  ask_llm_note: 'Gemini',
-  ask_confidence: 'Match',
-  ask_save_card: 'Save card',
-  ask_saved: 'Saved',
-  ask_open_source: 'View page',
-  ask_need_docs: 'Add materials before asking.',
-  ask_thinking: 'Searching…',
-  page: 'p.',
+/** Extract all placeholder names and syntax errors from a message template (for tests). */
+export function inspectTemplate(template: string): { placeholders: Set<string>; errors: string[] } {
+  const placeholders = new Set<string>();
+  const errors: string[] = [];
 
-  // Practice & Exam
-  practice_title: 'Practice',
-  practice_tabs: 'Practice mode',
-  exam_kicker: 'Exam',
-  exam_title: 'Practice exam',
-  exam_style_from: 'Style',
-  exam_style_default: 'Default layout',
-  exam_mcq_short: 'MCQ',
-  exam_tf_short: 'T/F',
-  exam_essay_short: 'written',
-  exam_time_short: 'min',
-  exam_mix: (m: number, t: number, e: number, d: number) => `${m} MCQ · ${t} T/F · ${e} written · ${d} min`,
-  exam_length: 'Length',
-  exam_len_real: 'Real length',
-  exam_len_double: 'Double',
-  exam_focus_weak: 'Prioritise weak topics',
-  exam_generate: 'New exam',
-  exam_submit: 'Submit',
-  exam_time: 'Time',
-  exam_minutes: 'min',
-  exam_q: 'Q',
-  exam_points: 'pts',
-  exam_true: 'True',
-  exam_false: 'False',
-  exam_essay_ph: 'Write your answer…',
-  exam_result: 'Result',
-  exam_score: 'Score',
-  exam_correct: 'Correct',
-  exam_wrong: 'Missed',
-  exam_answer_is: 'Answer',
-  exam_key_ideas: 'Key ideas',
-  exam_missing: 'Missing',
-  exam_reference: 'Model answer',
-  exam_show_source: 'View source',
-  exam_answered: (done: number, total: number) => `${done}/${total} answered`,
-  exam_added_cards: (n: number) => `Added ${n} missed questions to cards.`,
-  exam_essay_note: 'Written answers are graded by key-idea coverage as guidance.',
-  exam_retry: 'New exam',
-  exam_empty: 'Add lectures to build a practice exam.',
-  exam_unanswered: 'unanswered',
+  function walk(s: string) {
+    let i = 0;
+    while (i < s.length) {
+      const ch = s[i];
+      if (ch === '}') {
+        errors.push(`Unexpected "}" at index ${i}`);
+        i++;
+        continue;
+      }
+      if (ch !== '{') {
+        i++;
+        continue;
+      }
+      const close = findMatchingBrace(s, i);
+      if (close === -1) {
+        errors.push(`Unclosed "{" at index ${i}`);
+        return;
+      }
+      const inner = s.slice(i + 1, close).trim();
+      const pm = /^(\w+)\s*,\s*plural\s*,\s*([\s\S]+)$/.exec(inner);
+      if (pm) {
+        placeholders.add(pm[1]);
+        const { clauses, error } = parsePluralClauses(pm[2]);
+        if (error) errors.push(error);
+        for (const [sel, branch] of clauses) {
+          if (!branch.trim()) errors.push(`Empty plural clause "${sel}"`);
+          walk(branch);
+        }
+      } else if (/^\w+$/.test(inner)) {
+        placeholders.add(inner);
+      } else {
+        errors.push(`Invalid placeholder "{${inner}}"`);
+      }
+      i = close + 1;
+    }
+  }
 
-  // Progress / Topic map
-  map_kicker: 'Progress',
-  map_title: 'Study progress',
-  map_lede: 'Each tile is a lecture section.',
-  map_by_lecture: 'By lecture',
-  map_topics_grid: 'Topic map',
-  map_unseen: 'Not started',
-  map_weak: 'Weak',
-  map_shaky: 'Improving',
-  map_solid: 'Solid',
-  map_attempts: 'tries',
-  map_focus: 'Review first',
-  map_practice_topic: 'Practise',
-  map_ask_topic: 'Ask',
-  map_none: 'Take your first exam to see mastery.',
+  walk(template);
+  return { placeholders, errors };
+}
 
-  // Review
-  rev_kicker: 'Cards',
-  rev_title: 'Today’s review',
-  rev_due: (n: number) => `${n} due`,
-  rev_total: (n: number) => `${n} cards`,
-  rev_show: 'Show answer',
-  rev_flip_hint: 'Tap card or press Space to flip',
-  rev_flip_back: 'Show question',
-  rev_again: 'Again',
-  rev_hard: 'Hard',
-  rev_good: 'Good',
-  rev_easy: 'Easy',
-  rev_done: 'All done for today',
-  rev_done_sub: 'Come back when new cards are due.',
-  rev_session_summary: 'This session',
-  rev_empty_title: 'No cards yet',
-  rev_empty: 'Build cards from lectures or take an exam.',
-  rev_build: 'Build cards from materials',
-  rev_build_more: 'Build more cards',
-  rev_built: (n: number) => `Created ${n} cards.`,
-  rev_next: 'Next',
-  rev_min: 'min',
-  rev_day: 'd',
+/** Build a typed translator `T` for `lang`, falling back to English for any missing/empty key. */
+export function buildTranslator(lang: Lang, raw?: Partial<Record<MessageKey, string>>): T {
+  const out = {} as Record<string, unknown>;
+  const schema = PARAM_SCHEMA as Record<string, readonly ParamEntry[] | undefined>;
+  for (const key of Object.keys(enRaw) as MessageKey[]) {
+    const val = raw?.[key];
+    const hasOwn = typeof val === 'string' && val.length > 0;
+    const template = hasOwn ? val : enRaw[key];
+    const effLang: Lang = hasOwn ? lang : 'en';
+    const spec = schema[key];
+    if (spec) {
+      out[key] = (...args: (string | number)[]) => {
+        const params: Record<string, string | number> = {};
+        for (let idx = 0; idx < spec.length; idx++) {
+          params[spec[idx][0]] = args[idx];
+        }
+        return formatMessage(template, params, effLang);
+      };
+    } else {
+      out[key] = template;
+    }
+  }
+  return out as T;
+}
 
-  // Settings
-  set_kicker: 'Settings',
-  set_title: 'Settings',
-  set_lang: 'Language',
-  set_ai: 'AI mode',
-  set_ai_offline_desc: 'Default. Offline BM25 retrieval in your browser, zero cost.',
-  set_ai_llm_desc: 'Your own Gemini key for natural phrasing and photo OCR.',
-  set_key: 'Gemini API key',
-  set_model: 'Model',
-  set_test: 'Test key',
-  set_test_ok: 'Connected.',
-  set_privacy: 'Privacy',
-  set_privacy_body: 'Everything stays in your browser; no LectureLens server sees your data.',
-  set_reset: 'Delete data',
-  set_reset_confirm: 'Delete all materials, cards and progress?',
+// Only English and Vietnamese are bundled eagerly; all other locales load on demand.
+const cache = new Map<Lang, T>([
+  ['en', buildTranslator('en', enRaw)],
+  ['vi', buildTranslator('vi', viRaw)],
+]);
 
-  // Dialog / source
-  close: 'Close',
-  source_title: 'Cited source',
-  source_text: 'Page text',
+const LOADERS: Partial<Record<Lang, () => Promise<{ default: Partial<Record<MessageKey, string>> }>>> = {
+  es: () => import('./locales/es.json'),
+  fr: () => import('./locales/fr.json'),
+  ja: () => import('./locales/ja.json'),
+  ko: () => import('./locales/ko.json'),
+  'zh-CN': () => import('./locales/zh-CN.json'),
+  hi: () => import('./locales/hi.json'),
+  id: () => import('./locales/id.json'),
 };
 
-export const DICTS: Record<Lang, Dict> = { vi, en };
-export type T = Dict;
+const inFlight = new Map<Lang, Promise<T>>();
+
+export function isDictLoaded(lang: Lang): boolean {
+  return cache.has(lang);
+}
+
+/** Return the cached translator for `lang`, or English if it is still loading. */
+export function getDictSync(lang: Lang): T {
+  return cache.get(lang) ?? cache.get('en')!;
+}
+
+/** Lazily load and cache the translator for `lang`. */
+export async function loadDict(lang: Lang): Promise<T> {
+  const existing = cache.get(lang);
+  if (existing) return existing;
+  const pending = inFlight.get(lang);
+  if (pending) return pending;
+  const loader = LOADERS[lang];
+  if (!loader) return cache.get('en')!;
+  const p = loader()
+    .then((mod) => {
+      const built = buildTranslator(lang, mod.default);
+      cache.set(lang, built);
+      inFlight.delete(lang);
+      return built;
+    })
+    .catch(() => {
+      inFlight.delete(lang);
+      return cache.get('en')!;
+    });
+  inFlight.set(lang, p);
+  return p;
+}
+
+/** React hook returning the active translator `t` and the currently loaded locale code. */
+export function useI18n(lang: Lang): { t: T; loadedLang: Lang } {
+  const [state, setState] = useState<{ lang: Lang; t: T }>(() => {
+    const cached = cache.get(lang);
+    return cached ? { lang, t: cached } : { lang: 'en', t: cache.get('en')! };
+  });
+
+  useEffect(() => {
+    const cached = cache.get(lang);
+    if (cached) {
+      setState((prev) => (prev.lang === lang && prev.t === cached ? prev : { lang, t: cached }));
+      return;
+    }
+    let live = true;
+    void loadDict(lang).then((loaded) => {
+      if (live) setState({ lang, t: loaded });
+    });
+    return () => {
+      live = false;
+    };
+  }, [lang]);
+
+  const immediate = cache.get(lang);
+  if (immediate) return { t: immediate, loadedLang: lang };
+  return { t: state.t, loadedLang: state.lang };
+}
