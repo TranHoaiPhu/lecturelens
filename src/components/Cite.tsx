@@ -1,20 +1,43 @@
+import { BookOpen } from 'lucide-react';
 import { useApp, stripNum } from '../ctx';
 import type { Citation } from '../lib/types';
 
-/** A quoted source with document, page and section, opening the page viewer. */
-export function SourceQuote({ c, highlight }: { c: Citation; highlight?: string[] }) {
+export function shortDocTitle(title: string): string {
+  const lead = title.split(/[.:–—-]/)[0]?.trim() || title;
+  if (lead.length >= 4 && lead.length <= 28) return lead;
+  return title.length > 28 ? title.slice(0, 27).trimEnd() + '…' : title;
+}
+
+/** Compact source card with page badge, short doc label, section, Source Serif 4 quote, and page viewer CTA. */
+export function SourceQuote({ c, highlight, hideNum = false }: { c: Citation; highlight?: string[]; hideNum?: boolean }) {
   const { t, docs, openSource } = useApp();
   const doc = docs.find((d) => d.id === c.docId);
+  const fullTitle = doc?.title ?? c.docName;
+  const topic = stripNum(c.topic);
+
   return (
     <figure className="quote">
       <figcaption>
-        <span className="quote-n">{c.n}</span>
-        <span className="quote-doc">{doc?.title ?? c.docName}</span>
-        <span className="quote-page">{t.page} {c.page}</span>
-        <span className="quote-topic">{stripNum(c.topic)}</span>
+        {!hideNum && <span className="quote-n">{c.n}</span>}
+        <span className="quote-page">
+          {t.page} {c.page}
+        </span>
+        <span className="quote-doc" title={fullTitle}>
+          {shortDocTitle(fullTitle)}
+        </span>
+        {topic && topic !== fullTitle && (
+          <span className="quote-topic" title={topic}>
+            · {topic}
+          </span>
+        )}
       </figcaption>
       <blockquote>{mark(c.snippet, highlight)}</blockquote>
-      <button className="link" onClick={() => openSource(c)}>{t.ask_open_source} {c.page} →</button>
+      <div className="quote-foot">
+        <button type="button" className="quote-open" onClick={() => openSource(c)}>
+          <BookOpen size={14} strokeWidth={1.75} aria-hidden="true" />
+          {t.ask_open_source}
+        </button>
+      </div>
     </figure>
   );
 }
@@ -27,9 +50,15 @@ export function mark(text: string, words?: string[]) {
   return text.split(re).map((part, i) => (i % 2 ? <mark key={i}>{part}</mark> : part));
 }
 
-export function CiteMark({ n, onClick }: { n: number; onClick: () => void }) {
+export function CiteMark({ n, label, onClick }: { n: number; label?: string; onClick: () => void }) {
   return (
-    <button className="cite" onClick={onClick} aria-label={`source ${n}`}>
+    <button
+      type="button"
+      className="cite"
+      onClick={onClick}
+      title={label}
+      aria-label={label ? `[${n}] ${label}` : `source ${n}`}
+    >
       {n}
     </button>
   );

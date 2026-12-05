@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { newCard, review, dueCards, DAY } from '../src/lib/srs';
-import { topicStats, weaknessWeight } from '../src/lib/mastery';
+import { topicStats, weaknessWeight, streakDays, percent, meanMasteryPct, reviewTodayProgress } from '../src/lib/mastery';
 import { parseCitedText, answerWithLlm } from '../src/lib/answer';
 import { ScriptedProvider } from '../src/lib/llm';
 import { Bm25Index } from '../src/lib/search';
@@ -41,6 +41,59 @@ describe('topic mastery', () => {
     expect(by.C.level).toBe('unseen');
     const w = weaknessWeight(stats);
     expect(w('A')).toBeGreaterThan(w('B'));
+  });
+});
+
+describe('streak and dashboard ring helpers', () => {
+  const local = (y: number, m: number, d: number, h = 12, min = 0) => new Date(y, m - 1, d, h, min).getTime();
+  const mk = (at: number, via: 'exam' | 'review' = 'exam') => ({ topic: 'A', score: 1, at, via });
+
+  it('counts consecutive local calendar days ending today or yesterday', () => {
+    const now = local(2026, 5, 10, 15, 0);
+    expect(streakDays([], now)).toBe(0);
+    // Single attempt today
+    expect(streakDays([mk(local(2026, 5, 10, 9, 0))], now)).toBe(1);
+    // Multiple attempts on same day count once
+    expect(streakDays([mk(local(2026, 5, 10, 8, 0)), mk(local(2026, 5, 10, 14, 0))], now)).toBe(1);
+    // Consecutive across local midnight (23:55 yesterday + 00:05 today)
+    expect(streakDays([mk(local(2026, 5, 9, 23, 55)), mk(local(2026, 5, 10, 0, 5))], now)).toBe(2);
+    // Active streak ending yesterday (student hasn't studied today yet)
+    expect(streakDays([mk(local(2026, 5, 9, 20, 0)), mk(local(2026, 5, 8, 10, 0)), mk(local(2026, 5, 7, 10, 0))], now)).toBe(3);
+    // Gap stops the streak
+    expect(streakDays([mk(local(2026, 5, 10, 10, 0)), mk(local(2026, 5, 9, 10, 0)), mk(local(2026, 5, 7, 10, 0))], now)).toBe(2);
+    // Last attempt 2 days ago breaks streak
+    expect(streakDays([mk(local(2026, 5, 8, 22, 0))], now)).toBe(0);
+  });
+
+  it('computes percentages, mean mastery of practised topics, and today review ring', () => {
+    expect(percent(0, 0)).toBe(0);
+    expect(percent(3, 4)).toBe(75);
+    expect(percent(12, 10)).toBe(100);
+
+    const stats = topicStats(
+      ['A', 'B', 'C'],
+      [
+        { topic: 'A', score: 1, at: 1, via: 'exam' },
+        { topic: 'B', score: 0, at: 2, via: 'exam' },
+      ],
+    );
+    expect(meanMasteryPct(topicStats(['A'], []))).toBe(0);
+    // A has posterior (1+1)/(2+1) = 2/3, B has (1+0)/(2+1) = 1/3 -> mean = 0.5 -> 50% (C unseen ignored)
+    expect(meanMasteryPct(stats)).toBe(50);
+
+    const now = local(2026, 5, 10, 18, 0);
+    const rev = reviewTodayProgress(
+      [
+        mk(local(2026, 5, 10, 9, 0), 'review'),
+        mk(local(2026, 5, 10, 10, 0), 'review'),
+        mk(local(2026, 5, 10, 11, 0), 'exam'), // exam does not count as review card
+        mk(local(2026, 5, 9, 10, 0), 'review'), // yesterday ignored
+      ],
+      3,
+      now,
+    );
+    expect(rev).toEqual({ reviewed: 2, total: 5, pct: 40 });
+    expect(reviewTodayProgress([], 0, now)).toEqual({ reviewed: 0, total: 0, pct: 0 });
   });
 });
 

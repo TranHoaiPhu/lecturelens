@@ -1,67 +1,146 @@
-import { useState } from 'react';
+import { useId, useState } from 'react';
+import { Globe, KeyRound, PlugZap, ShieldCheck, Sparkles, Trash2, WifiOff } from 'lucide-react';
 import { useApp } from '../ctx';
 import { GeminiProvider } from '../lib/llm';
+import { Card, Segmented } from './ui';
 
 export function SettingsView() {
   const { t, settings, updateSettings, docsApi, setProgress } = useApp();
   const [test, setTest] = useState<string | null>(null);
+  const keyId = useId();
+  const modelId = useId();
+
   return (
     <section className="view">
       <header className="view-head">
-        <span className="eyebrow">{t.set_kicker}</span>
-        <h1>{t.set_title}</h1>
+        <h1 tabIndex={-1}>{t.set_title}</h1>
       </header>
-      <div className="settings">
-        <div className="set-row">
-          <h3>{t.set_lang}</h3>
-          <div className="seg">
-            <button className={settings.lang === 'vi' ? 'on' : ''} onClick={() => updateSettings({ lang: 'vi' })}>Tiếng Việt</button>
-            <button className={settings.lang === 'en' ? 'on' : ''} onClick={() => updateSettings({ lang: 'en' })}>English</button>
+
+      <div className="settings-stack">
+        {/* Language */}
+        <Card as="section">
+          <div className="settings-card-head">
+            <span className="settings-icon" aria-hidden="true">
+              <Globe size={19} strokeWidth={1.75} />
+            </span>
+            <h2>{t.set_lang}</h2>
           </div>
-        </div>
-        <div className="set-row">
-          <h3>{t.set_ai}</h3>
-          <label className={'radio-card' + (settings.ai === 'offline' ? ' on' : '')}>
-            <input type="radio" checked={settings.ai === 'offline'} onChange={() => updateSettings({ ai: 'offline' })} />
-            <span><b>{t.mode_offline}</b><span className="muted">{t.set_ai_offline_desc}</span></span>
-          </label>
-          <label className={'radio-card' + (settings.ai === 'gemini' ? ' on' : '')}>
-            <input type="radio" checked={settings.ai === 'gemini'} onChange={() => updateSettings({ ai: 'gemini' })} />
-            <span><b>{t.mode_llm}</b><span className="muted">{t.set_ai_llm_desc}</span></span>
-          </label>
+          <Segmented
+            ariaLabel={t.set_lang}
+            value={settings.lang}
+            onChange={(lang) => updateSettings({ lang })}
+            options={[
+              { value: 'vi', label: 'Tiếng Việt' },
+              { value: 'en', label: 'English' },
+            ]}
+          />
+        </Card>
+
+        {/* AI mode */}
+        <Card as="section">
+          <div className="settings-card-head">
+            <span className="settings-icon" aria-hidden="true">
+              <Sparkles size={19} strokeWidth={1.75} />
+            </span>
+            <h2>{t.set_ai}</h2>
+          </div>
+
+          <div className="radio-group" role="radiogroup" aria-label={t.set_ai}>
+            <label className={`radio-card${settings.ai === 'offline' ? ' on' : ''}`}>
+              <input
+                type="radio"
+                name="ai-mode"
+                checked={settings.ai === 'offline'}
+                onChange={() => updateSettings({ ai: 'offline' })}
+              />
+              <span className="radio-card-body">
+                <span className="radio-card-title">
+                  <WifiOff size={15} strokeWidth={1.75} aria-hidden="true" />
+                  {t.mode_offline}
+                </span>
+                <span className="radio-card-desc">{t.set_ai_offline_desc}</span>
+              </span>
+            </label>
+
+            <label className={`radio-card${settings.ai === 'gemini' ? ' on' : ''}`}>
+              <input
+                type="radio"
+                name="ai-mode"
+                checked={settings.ai === 'gemini'}
+                onChange={() => updateSettings({ ai: 'gemini' })}
+              />
+              <span className="radio-card-body">
+                <span className="radio-card-title">
+                  <KeyRound size={15} strokeWidth={1.75} aria-hidden="true" />
+                  {t.mode_llm}
+                </span>
+                <span className="radio-card-desc">{t.set_ai_llm_desc}</span>
+              </span>
+            </label>
+          </div>
+
           {settings.ai === 'gemini' && (
             <div className="key-fields">
-              <label className="field">
-                <span>{t.set_key}</span>
-                <input type="password" autoComplete="off" value={settings.geminiKey} onChange={(e) => updateSettings({ geminiKey: e.target.value })} placeholder="AIza…" />
-              </label>
-              <label className="field">
-                <span>{t.set_model}</span>
-                <input value={settings.geminiModel} onChange={(e) => updateSettings({ geminiModel: e.target.value })} />
-              </label>
-              <button
-                className="btn"
-                disabled={!settings.geminiKey}
-                onClick={async () => {
-                  setTest('…');
-                  try {
-                    await new GeminiProvider(settings.geminiKey.trim(), settings.geminiModel).generate('Reply with OK.');
-                    setTest(t.set_test_ok);
-                  } catch (e) {
-                    setTest((e as Error).message);
-                  }
-                }}
-              >
-                {t.set_test}
-              </button>
-              {test && <span className="muted small">{test}</span>}
+              <div className="field-grid">
+                <div className="field">
+                  <label htmlFor={keyId}>{t.set_key}</label>
+                  <input
+                    id={keyId}
+                    type="password"
+                    autoComplete="off"
+                    value={settings.geminiKey}
+                    onChange={(e) => updateSettings({ geminiKey: e.target.value })}
+                    placeholder="AIza…"
+                  />
+                </div>
+                <div className="field">
+                  <label htmlFor={modelId}>{t.set_model}</label>
+                  <input
+                    id={modelId}
+                    value={settings.geminiModel}
+                    onChange={(e) => updateSettings({ geminiModel: e.target.value })}
+                  />
+                </div>
+              </div>
+              <div className="row">
+                <button
+                  type="button"
+                  className="btn"
+                  disabled={!settings.geminiKey.trim()}
+                  onClick={async () => {
+                    setTest('…');
+                    try {
+                      await new GeminiProvider(settings.geminiKey.trim(), settings.geminiModel).generate('Reply with OK.');
+                      setTest(t.set_test_ok);
+                    } catch (e) {
+                      setTest((e as Error).message);
+                    }
+                  }}
+                >
+                  <PlugZap size={16} strokeWidth={1.75} aria-hidden="true" />
+                  {t.set_test}
+                </button>
+                {test && (
+                  <span className="muted small" role="status" aria-live="polite">
+                    {test}
+                  </span>
+                )}
+              </div>
             </div>
           )}
-        </div>
-        <div className="set-row">
-          <h3>{t.set_privacy}</h3>
-          <p className="muted">{t.set_privacy_body}</p>
+        </Card>
+
+        {/* Privacy & reset */}
+        <Card as="section">
+          <div className="settings-card-head">
+            <span className="settings-icon danger" aria-hidden="true">
+              <ShieldCheck size={19} strokeWidth={1.75} />
+            </span>
+            <h2>{t.set_privacy}</h2>
+          </div>
+          <p className="privacy-copy">{t.set_privacy_body}</p>
           <button
+            type="button"
             className="btn danger"
             onClick={async () => {
               if (!confirm(t.set_reset_confirm)) return;
@@ -71,9 +150,10 @@ export function SettingsView() {
               updateSettings({ geminiKey: '', ai: 'offline', courseName: '' });
             }}
           >
+            <Trash2 size={16} strokeWidth={1.75} aria-hidden="true" />
             {t.set_reset}
           </button>
-        </div>
+        </Card>
       </div>
     </section>
   );

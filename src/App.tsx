@@ -1,5 +1,24 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Ctx, useApp as useAppSafe, type AppCtx, type View } from './ctx';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ChartPie,
+  FolderOpen,
+  House,
+  MessageCircleQuestion,
+  PencilLine,
+  Search,
+  Settings,
+  ShieldCheck,
+} from 'lucide-react';
+import {
+  Ctx,
+  resolveNav,
+  type AppCtx,
+  type NavOpts,
+  type NavTarget,
+  type PendingNav,
+  type PracticeTab,
+  type View,
+} from './ctx';
 import { DICTS } from './i18n';
 import { useDocs, useProgress, useSettings, type Progress } from './store';
 import { buildIndex } from './lib/search';
@@ -9,30 +28,33 @@ import { dueCards } from './lib/srs';
 import { GeminiProvider } from './lib/llm';
 import { ingestPdf } from './ingest';
 import type { Citation } from './lib/types';
-import { Library } from './components/Library';
+import { transitionView } from './viewTransition';
+import { Segmented } from './components/ui';
+import { Home } from './components/Home';
 import { Ask } from './components/Ask';
-import { ExamView } from './components/Exam';
+import { Practice } from './components/Practice';
 import { TopicMap } from './components/TopicMap';
-import { Review } from './components/Review';
+import { Materials } from './components/Materials';
 import { SettingsView } from './components/Settings';
 import { SourceDrawer } from './components/SourceDrawer';
 
-const NAV: View[] = ['library', 'ask', 'exam', 'map', 'review', 'settings'];
-
-function initialView(): View {
-  const v = new URLSearchParams(location.search).get('view') as View | null;
-  return v && NAV.includes(v) ? v : 'library';
+function initialRoute(): { view: View; practiceTab: PracticeTab } {
+  const r = resolveNav(new URLSearchParams(location.search).get('view'));
+  return { view: r.view, practiceTab: r.practiceTab ?? 'exam' };
 }
 
 export default function App() {
   const [settings, updateSettings] = useSettings();
   const [progress, setProgressRaw] = useProgress();
   const docsApi = useDocs();
-  const [view, setView] = useState<View>(initialView);
-  const [pending, setPending] = useState<{ query?: string; focusTopic?: string }>({});
+  const init = useMemo(initialRoute, []);
+  const [view, setView] = useState<View>(init.view);
+  const [practiceTab, setPracticeTabState] = useState<PracticeTab>(init.practiceTab);
+  const [pending, setPending] = useState<PendingNav>({});
   const [source, setSource] = useState<Citation | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [navOpen, setNavOpen] = useState(false);
+  const nonceRef = useRef(0);
+
   const t = DICTS[settings.lang];
   const docs = docsApi.docs;
 
@@ -42,7 +64,10 @@ export default function App() {
     () =>
       docs
         .filter((d) => !d.isExam)
-        .map((doc) => ({ doc, topics: [...new Set(index.chunks.filter((c) => c.docId === doc.id && c.topic !== doc.title).map((c) => c.topic))] })),
+        .map((doc) => ({
+          doc,
+          topics: [...new Set(index.chunks.filter((c) => c.docId === doc.id && c.topic !== doc.title).map((c) => c.topic))],
+        })),
     [docs, index],
   );
   const stats = useMemo(() => topicStats(topicsByDoc.flatMap((x) => x.topics), progress.attempts), [topicsByDoc, progress.attempts]);
@@ -76,96 +101,216 @@ export default function App() {
     document.documentElement.lang = settings.lang;
   }, [settings.lang]);
 
-  const go = useCallback((v: View, opts: { query?: string; focusTopic?: string } = {}) => {
-    setPending(opts);
-    setView(v);
-    setNavOpen(false);
-    window.scrollTo({ top: 0 });
+  const viewTitle: Record<View, string> = {
+    home: docs.length ? settings.courseName || t.nav_home : t.onb_title,
+    ask: t.nav_ask,
+    practice: practiceTab === 'review' ? t.nav_review : t.nav_exam,
+    progress: t.nav_progress,
+    materials: t.nav_library,
+    settings: t.nav_settings,
+  };
+
+  useEffect(() => {
+    document.title = `${viewTitle[view]} — LectureLens`;
+  }, [view, practiceTab, settings.lang, settings.courseName, docs.length]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const clearPending = useCallback(() => setPending({}), []);
+
+  const setPracticeTab = useCallback((tab: PracticeTab) => {
+    transitionView(() => setPracticeTabState(tab), { scrollTop: false, focusHeading: false });
+  }, []);
+
+  const go = useCallback((target: NavTarget, opts: NavOpts = {}) => {
+    const resolved = resolveNav(target, opts.tab);
+    const nextPending: PendingNav =
+      opts.query || opts.focusTopic ? { query: opts.query, focusTopic: opts.focusTopic, nonce: ++nonceRef.current } : {};
+    transitionView(() => {
+      setPending(nextPending);
+      if (resolved.practiceTab) setPracticeTabState(resolved.practiceTab);
+      setView(resolved.view);
+    });
   }, []);
 
   const due = dueCards(progress.cards).length;
+
   const ctx: AppCtx = {
-    t, lang: settings.lang, settings, updateSettings, docsApi, docs, index, style, stats, topicsByDoc,
-    progress, setProgress, llm, go, pending, openSource: setSource, loadSample, busy,
+    t,
+    lang: settings.lang,
+    view,
+    practiceTab,
+    setPracticeTab,
+    settings,
+    updateSettings,
+    docsApi,
+    docs,
+    index,
+    style,
+    stats,
+    topicsByDoc,
+    progress,
+    setProgress,
+    llm,
+    go,
+    pending,
+    clearPending,
+    openSource: setSource,
+    loadSample,
+    busy,
   };
 
-  const label: Record<View, string> = {
-    library: t.nav_library, ask: t.nav_ask, exam: t.nav_exam, map: t.nav_map, review: t.nav_review, settings: t.nav_settings,
-  };
-  const count: Partial<Record<View, number>> = { library: docs.length || undefined, review: due || undefined };
+  const primaryNav = [
+    { id: 'home' as const, label: t.nav_home, Icon: House, badge: 0 },
+    { id: 'ask' as const, label: t.nav_ask, Icon: MessageCircleQuestion, badge: 0 },
+    { id: 'practice' as const, label: t.nav_practice, Icon: PencilLine, badge: due },
+    { id: 'progress' as const, label: t.nav_progress, Icon: ChartPie, badge: 0 },
+  ];
 
   return (
     <Ctx.Provider value={ctx}>
       <div className="shell">
-        <header className="topbar">
-          <button className="menu-btn" aria-label="Menu" onClick={() => setNavOpen((x) => !x)}>
-            <span /><span /><span />
+        <a href="#main-content" className="skip-link visually-hidden">
+          {t.skip_to_content}
+        </a>
+
+        {/* Desktop slim left rail (84px) */}
+        <aside className="rail" aria-label={t.nav_primary}>
+          <button
+            type="button"
+            className="brand-mark-btn"
+            aria-label="LectureLens"
+            title="LectureLens"
+            onClick={() => go('home')}
+          >
+            <Search size={20} strokeWidth={2.2} aria-hidden="true" />
           </button>
-          <Wordmark />
-          <LangToggle />
-        </header>
-        <aside className={'rail' + (navOpen ? ' open' : '')}>
-          <div className="rail-head">
-            <Wordmark />
-            <p className="rail-tag">{t.tagline}</p>
-          </div>
-          {settings.courseName && docs.length > 0 && (
-            <div className="rail-course">
-              <span className="eyebrow">{t.lib_kicker}</span>
-              <span className="rail-course-name">{settings.courseName}</span>
-            </div>
-          )}
-          <nav className="nav">
-            {NAV.map((v, i) => (
-              <button key={v} className={'nav-item' + (view === v ? ' active' : '') + (v === 'settings' ? ' nav-settings' : '')} onClick={() => go(v)}>
-                <span className="nav-num">{v === 'settings' ? '' : String(i + 1).padStart(2, '0')}</span>
-                <span className="nav-label">{label[v]}</span>
-                {count[v] ? <span className={'nav-count' + (v === 'review' ? ' due' : '')}>{count[v]}</span> : null}
+
+          <nav className="rail-nav" aria-label={t.nav_primary}>
+            {primaryNav.map(({ id, label, Icon, badge }) => (
+              <button
+                key={id}
+                type="button"
+                className="rail-item"
+                aria-current={view === id ? 'page' : undefined}
+                onClick={() => go(id)}
+              >
+                <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
+                <span>{label}</span>
+                {badge > 0 && (
+                  <span className="rail-badge" aria-label={`${badge} ${t.nav_review}`}>
+                    {badge}
+                  </span>
+                )}
               </button>
             ))}
           </nav>
+
           <div className="rail-foot">
-            <div className="mode-line">
-              <span className={'dot ' + (llm ? 'dot-llm' : 'dot-off')} />
-              {llm ? t.mode_llm : t.mode_offline}
+            <div className="rail-status" title={llm ? t.mode_llm : t.mode_offline}>
+              <span className={`status-dot${llm ? ' llm' : ''}`} aria-hidden="true" />
+              <span>{llm ? t.mode_llm : t.mode_offline}</span>
             </div>
-            <div className="rail-lang"><LangToggle /></div>
-            <p className="disclaimer">{t.disclaimer_short}</p>
+            <span className="rail-shield" title={t.disclaimer_short} aria-hidden="true">
+              <ShieldCheck size={16} strokeWidth={1.75} />
+            </span>
           </div>
         </aside>
-        {navOpen && <div className="scrim" onClick={() => setNavOpen(false)} />}
-        <main className="main">
-          {view === 'library' && <Library />}
-          {view === 'ask' && <Ask />}
-          {view === 'exam' && <ExamView />}
-          {view === 'map' && <TopicMap />}
-          {view === 'review' && <Review />}
-          {view === 'settings' && <SettingsView />}
-          <p className="disclaimer mobile-disclaimer">{t.disclaimer_short}</p>
-        </main>
+
+        {/* Content column: slim top bar + main view + compact disclaimer */}
+        <div className="content-col">
+          <header className="topbar">
+            <div className="topbar-left">
+              <button type="button" className="topbar-brand" onClick={() => go('home')}>
+                <span className="topbar-brand-mark" aria-hidden="true">
+                  <Search size={16} strokeWidth={2.2} />
+                </span>
+                <span className="wordmark">
+                  Lecture<span>Lens</span>
+                </span>
+              </button>
+              {settings.courseName && docs.length > 0 && view !== 'home' && (
+                <span className="topbar-course" title={settings.courseName}>
+                  {settings.courseName}
+                </span>
+              )}
+            </div>
+
+            <div className="topbar-actions">
+              <button
+                type="button"
+                className={`topbar-btn${view === 'materials' ? ' active' : ''}`}
+                aria-current={view === 'materials' ? 'page' : undefined}
+                aria-label={t.nav_library}
+                title={t.nav_library}
+                onClick={() => go('materials')}
+              >
+                <FolderOpen size={19} strokeWidth={1.75} aria-hidden="true" />
+                <span className="topbar-label">{t.nav_library}</span>
+                {docs.length > 0 && <span className="topbar-count">{docs.length}</span>}
+              </button>
+
+              <button
+                type="button"
+                className={`topbar-btn${view === 'settings' ? ' active' : ''}`}
+                aria-current={view === 'settings' ? 'page' : undefined}
+                aria-label={t.nav_settings}
+                title={t.nav_settings}
+                onClick={() => go('settings')}
+              >
+                <Settings size={19} strokeWidth={1.75} aria-hidden="true" />
+                <span className="topbar-label">{t.nav_settings}</span>
+              </button>
+
+              <Segmented
+                ariaLabel={t.set_lang}
+                size="sm"
+                value={settings.lang}
+                onChange={(lang) => updateSettings({ lang })}
+                options={[
+                  { value: 'vi', label: 'VI' },
+                  { value: 'en', label: 'EN' },
+                ]}
+              />
+            </div>
+          </header>
+
+          <main id="main-content" className="main">
+            {view === 'home' && <Home />}
+            {view === 'ask' && <Ask />}
+            {view === 'practice' && <Practice />}
+            {view === 'progress' && <TopicMap />}
+            {view === 'materials' && <Materials />}
+            {view === 'settings' && <SettingsView />}
+
+            <footer className="page-disclaimer" role="contentinfo">
+              <ShieldCheck size={16} strokeWidth={1.75} aria-hidden="true" />
+              <span>{t.disclaimer_short}</span>
+            </footer>
+          </main>
+        </div>
+
+        {/* Mobile bottom tab bar (<= 760px) */}
+        <nav className="bottom-nav" aria-label={t.nav_primary}>
+          {primaryNav.map(({ id, label, Icon, badge }) => (
+            <button
+              key={id}
+              type="button"
+              className="bottom-item"
+              aria-current={view === id ? 'page' : undefined}
+              onClick={() => go(id)}
+            >
+              <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
+              <span>{label}</span>
+              {badge > 0 && (
+                <span className="rail-badge" aria-label={`${badge} ${t.nav_review}`}>
+                  {badge}
+                </span>
+              )}
+            </button>
+          ))}
+        </nav>
+
         {source && <SourceDrawer c={source} onClose={() => setSource(null)} />}
       </div>
     </Ctx.Provider>
-  );
-}
-
-function Wordmark() {
-  return (
-    <span className="wordmark">
-      Lecture<em>Lens</em>
-    </span>
-  );
-}
-
-function LangToggle() {
-  const { lang, updateSettings } = useAppSafe();
-  return (
-    <div className="seg" role="group" aria-label="Language">
-      {(['vi', 'en'] as const).map((l) => (
-        <button key={l} className={lang === l ? 'on' : ''} onClick={() => updateSettings({ lang: l })}>
-          {l.toUpperCase()}
-        </button>
-      ))}
-    </div>
   );
 }
