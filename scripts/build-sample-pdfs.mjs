@@ -1,6 +1,6 @@
-// Renders the bundled Vietnamese sample course (Markdown) into real PDFs with
+// Renders the bundled sample courses (Markdown, listed in sample-course/courses.json) into real PDFs with
 // page numbers, so the demo exercises the same pdf.js pipeline as user uploads.
-import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { marked } from 'marked';
 import { chromium } from 'playwright-core';
@@ -24,29 +24,36 @@ h2{font-size:18pt;margin:22pt 0 6pt;break-after:avoid}
 p{margin:0 0 9pt;text-align:left}
 `;
 
+const courses = JSON.parse(readFileSync(join(root, 'sample-course/courses.json'), 'utf8'));
+const PAGE = { vi: 'Trang', en: 'Page', es: 'Página', fr: 'Page' };
 const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome' });
 const page = await browser.newPage();
-const manifest = [];
-for (const f of readdirSync(srcDir).filter((x) => x.endsWith('.md')).sort()) {
-  const md = readFileSync(join(srcDir, f), 'utf8');
-  const title = md.split('\n')[0].replace(/^#\s*/, '');
-  await page.setContent(`<!doctype html><meta charset="utf-8"><style>${css}</style>${marked.parse(md)}`);
-  await page.evaluate(() => document.fonts.ready);
-  const pdf = f.replace(/\.md$/, '.pdf');
-  writeFileSync(
-    join(outDir, pdf),
-    await page.pdf({
-      format: 'A5',
-      landscape: true,
-      margin: { top: '16mm', bottom: '16mm', left: '18mm', right: '18mm' },
-      displayHeaderFooter: true,
-      headerTemplate: '<span></span>',
-      footerTemplate:
-        '<div style="font-size:8pt;width:100%;text-align:right;padding-right:18mm;color:#666">Trang <span class="pageNumber"></span></div>',
-    }),
-  );
-  manifest.push({ file: pdf, title });
-  console.log('wrote', pdf);
+for (const course of courses) {
+  const src = join(root, 'sample-course', course.srcDir);
+  const out = join(outDir, course.dir);
+  mkdirSync(out, { recursive: true });
+  const manifest = [];
+  for (const f of readdirSync(src).filter((x) => x.endsWith('.md')).sort()) {
+    const md = readFileSync(join(src, f), 'utf8');
+    const title = md.split('\n')[0].replace(/^#\s*/, '');
+    await page.setContent(`<!doctype html><meta charset="utf-8"><style>${css}</style>${marked.parse(md)}`);
+    await page.evaluate(() => document.fonts.ready);
+    const pdf = f.replace(/\.md$/, '.pdf');
+    writeFileSync(
+      join(out, pdf),
+      await page.pdf({
+        format: 'A5',
+        landscape: true,
+        margin: { top: '16mm', bottom: '16mm', left: '18mm', right: '18mm' },
+        displayHeaderFooter: true,
+        headerTemplate: '<span></span>',
+        footerTemplate: `<div style="font-size:8pt;width:100%;text-align:right;padding-right:18mm;color:#666">${PAGE[course.lang] ?? 'Page'} <span class="pageNumber"></span></div>`,
+      }),
+    );
+    manifest.push({ file: pdf, title });
+    console.log('wrote', course.id, pdf);
+  }
+  writeFileSync(join(out, 'manifest.json'), JSON.stringify(manifest, null, 2));
 }
-writeFileSync(join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2));
+writeFileSync(join(outDir, 'courses.json'), JSON.stringify(courses, null, 2));
 await browser.close();

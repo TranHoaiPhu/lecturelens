@@ -1,0 +1,147 @@
+[
+  {
+    "id": "dsa-vi",
+    "lang": "vi",
+    "srcDir": "src",
+    "dir": "",
+    "name": {
+      "vi": "Cấu trúc dữ liệu và giải thuật",
+      "en": "Data Structures and Algorithms"
+    },
+    "subject": "cs",
+    "level": "University, year 1",
+    "license": "MIT",
+    "licenseUrl": "https://opensource.org/license/mit",
+    "attribution": "Original Vietnamese lecture notes and sample exam written by the LectureLens team (MIT licence).",
+    "sources": []
+  },
+  {
+    "id": "biology-en",
+    "lang": "en",
+    "srcDir": "biology-en",
+    "dir": "biology-en",
+    "name": {
+      "en": "Introduction to Biology",
+      "vi": "Nhập môn Sinh học"
+    },
+    "subject": "biology",
+    "level": "Intro university",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "Excerpts from Wikipedia, by Wikipedia contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Sections selected and lightly edited (headings renumbered, math markup removed). Sample exam written by the LectureLens team.",
+    "sources": [
+      {
+        "title": "Cell (biology)",
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1388978924",
+        "file": "01-the-cell.pdf"
+      },
+      {
+        "title": "Photosynthesis",
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1389142709",
+        "file": "02-photosynthesis.pdf"
+      },
+      {
+        "title": "Cellular respiration",
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1389458640",
+        "file": "03-cellular-respiration.pdf"
+      }
+    ]
+  },
+  {
+    "id": "physics-en",
+    "lang": "en",
+    "srcDir": "physics-en",
+    "dir": "physics-en",
+    "name": {
+      "en": "Introduction to Physics: Mechanics",
+      "vi": "Nhập môn Vật lý: Cơ học"
+    },
+    "subject": "physics",
+    "level": "Intro university",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "Excerpts from Wikipedia, by Wikipedia contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Sections selected and lightly edited (headings renumbered, math markup removed). Sample exam written by the LectureLens team.",
+    "sources": [
+      {
+        "title": "Newton's laws of motion",
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1383155631",
+        "file": "01-newton-s-laws-of-motion.pdf"
+      },
+      {
+        "title": "Kinetic energy",
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1370969006",
+        "file": "02-kinetic-energy.pdf"
+      },
+      {
+        "title": "Momentum",
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1381438396",
+        "file": "03-momentum.pdf"
+      }
+    ]
+  },
+  {
+    "id": "economics-en",
+    "lang": "en",
+    "srcDir": "economics-en",
+    "dir": "economics-en",
+    "name": {
+      "en": "Principles of Economics",
+      "vi": "Nguyên lý Kinh tế học"
+    },
+    "subject": "economics",
+    "level": "Intro university",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "Excerpts from Wikipedia, by Wikipedia contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Sections selected and lightly edited (headings renumbered, math markup removed). Sample exam written by the LectureLens team.",
+    "sources": [
+      {
+        "title": "Supply and demand",
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1389136575",
+        "file": "01-supply-and-demand.pdf"
+      },
+      {
+        "title": "Price elasticity of demand",
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1384088214",
+        "file": "02-price-elasticity-of-demand.pdf"
+      },
+      {
+        "title": "Gross domestic product",
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1385889182",
+        "file": "03-gross-domestic-product.pdf"
+      }
+    ]
+  },
+  {
+    "id": "quimica-es",
+    "lang": "es",
+    "srcDir": "quimica-es",
+    "dir": "quimica-es",
+    "name": {
+      "es": "Química general",
+      "en": "General Chemistry (Spanish)",
+      "vi": "Hóa học đại cương (tiếng Tây Ban Nha)"
+    },
+    "subject": "chemistry",
+    "level": "Intro university",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "attribution": "Extractos de Wikipedia en español, de los colaboradores de Wikipedia, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Secciones seleccionadas y editadas (encabezados renumerados, fórmulas eliminadas). Examen modelo redactado por el equipo de LectureLens.",
+    "sources": [
+      {
+        "title": "Átomo",
+        "url": "https://es.wikipedia.org/w/index.php?oldid=176469556",
+        "file": "01-el-atomo.pdf"
+      },
+      {
+        "title": "Tabla periódica de los elementos",
+        "url": "https://es.wikipedia.org/w/index.php?oldid=176230615",
+        "file": "02-la-tabla-periodica.pdf"
+      },
+      {
+        "title": "Enlace (química)",
+        "url": "https://es.wikipedia.org/w/index.php?oldid=175702256",
+        "file": "03-el-enlace-quimico.pdf"
+      }
+    ]
+  }
+]
