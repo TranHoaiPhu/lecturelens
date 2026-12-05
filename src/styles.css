@@ -1263,15 +1263,49 @@ p {
 
 .rings-grid {
   display: grid;
-  grid-template-columns: 1fr;
-  gap: var(--sp-4);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+
+/* Narrow: compact tiles, ring above label, so all three fit in one row */
+@container (max-width: 579px) {
+  .rings-grid .ring-widget {
+    flex-direction: column;
+    text-align: center;
+    gap: var(--sp-2);
+  }
+  .rings-grid .ring-svg-wrap {
+    width: 56px !important;
+    height: 56px !important;
+  }
+  .rings-grid .ring-svg {
+    width: 56px;
+    height: 56px;
+  }
+  .rings-grid .ring-meta {
+    align-items: center;
+  }
+  .rings-grid .ring-label {
+    font-size: var(--text-xs);
+    line-height: 1.25;
+  }
+  .rings-grid .ring-sub {
+    font-size: 0.6875rem;
+    line-height: 1.25;
+  }
+  .rings-grid .ring-card-btn,
+  .rings-grid > .ui-card {
+    padding: var(--sp-3) var(--sp-2);
+    text-align: center;
+  }
 }
 
 @container (min-width: 580px) {
   .rings-grid {
-    grid-template-columns: repeat(3, 1fr);
+    gap: var(--sp-4);
   }
 }
+
 
 .ring-card-btn {
   width: 100%;
@@ -3390,7 +3424,7 @@ details.source-disclosure .disc-body {
   align-items: center;
   gap: var(--sp-2);
   min-width: 0;
-  flex: 1;
+  flex: 1 1 13rem;
 }
 
 .focus-rank {
@@ -3429,6 +3463,7 @@ details.source-disclosure .disc-body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  margin-left: auto;
 }
 
 /* Legend */

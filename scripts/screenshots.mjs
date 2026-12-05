@@ -10,68 +10,85 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME ?? '/
 const errors = [];
 
 async function session(name, viewport, lang) {
-  const ctx = await browser.newContext({ viewport, deviceScaleFactor: 2 });
+  const ctx = await browser.newContext({ viewport, deviceScaleFactor: 2, reducedMotion: 'reduce' });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
   page.on('console', (m) => m.type() === 'error' && errors.push(`${name} console: ${m.text()}`));
-  await page.goto(`${BASE}?sample=1&lang=${lang}`);
-  await page.waitForSelector('.doc', { timeout: 30000 });
-  await page.waitForFunction(() => document.querySelectorAll('.doc').length >= 4);
-  await page.waitForTimeout(400);
-  const shot = (n) => page.screenshot({ path: `${OUT}/${name}-${n}.png`, fullPage: false });
-  const nav = async (i) => {
-    if (viewport.width < 900) await page.click('.menu-btn');
-    await page.click(`.nav-item >> nth=${i}`);
-    await page.waitForTimeout(250);
+  const shot = (n, full = false) => page.screenshot({ path: `${OUT}/${name}-${n}.png`, fullPage: full });
+  const view = async (v) => {
+    await page.goto(`${BASE}?lang=${lang}&view=${v}`);
+    await page.waitForSelector('main h1');
+    await page.waitForTimeout(500);
   };
-  await shot('01-library');
 
-  await nav(1);
+  await page.goto(`${BASE}?lang=${lang}`);
+  await page.waitForSelector('main h1');
+  await page.waitForTimeout(600);
+  await shot('00-onboarding');
+
+  await page.goto(`${BASE}?sample=1&lang=${lang}`);
+  await page.waitForSelector('.rings-grid', { timeout: 30000 });
+  await page.waitForTimeout(800);
+  await shot('01-home');
+
+  await view('materials');
+  await shot('02-materials');
+
+  await view('ask');
   await page.fill('.askbar input', lang === 'vi' ? 'Trường hợp xấu nhất của sắp xếp nhanh là gì?' : 'sắp xếp nhanh trường hợp xấu nhất');
-  await page.click('.askbar button');
-  await page.waitForSelector('.answer');
-  await shot('02-ask');
-  await page.click('.answer .cite >> nth=0');
-  await page.waitForSelector('.drawer canvas');
-  await page.waitForTimeout(900);
-  await shot('03-source-page');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('.sources-grid');
+  await page.waitForTimeout(400);
+  await shot('03-ask');
+  await page.click('.cite >> nth=0');
+  await page.waitForSelector('dialog[open] canvas');
+  await page.waitForTimeout(1000);
+  await shot('04-source-page');
   await page.keyboard.press('Escape');
   await page.fill('.askbar input', lang === 'vi' ? 'Thủ đô của nước Pháp là gì?' : 'What is the capital of France?');
-  await page.click('.askbar button');
-  await page.waitForTimeout(300);
-  await shot('04-ask-refuses');
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(500);
+  await shot('05-ask-refuses');
 
-  await nav(2);
-  await page.click('.exam-config .btn.primary');
-  await page.waitForSelector('.paper');
-  await shot('05-exam');
-  // answer: first option of each MCQ, "True" for T/F, a short essay
-  const qs = await page.$$('.q');
-  for (const q of qs) {
-    const opt = await q.$('.opt');
-    if (opt) await opt.click();
+  await view('exam');
+  await shot('06-practice-setup');
+  await page.click('.exam-controls .btn.primary');
+  await page.waitForSelector('.q-prompt');
+  await page.waitForTimeout(300);
+  await shot('07-exam');
+  for (const q of await page.$$('.q-prompt >> xpath=..')) {
+    const opt = await q.$('label, .opt-tile, [role=radio]');
+    if (opt) await opt.click().catch(() => {});
     const ta = await q.$('textarea');
     if (ta) await ta.fill('Dùng chiến lược chia để trị, độ phức tạp O(n log n) trung bình, xấu nhất O(n²).');
   }
-  await page.click('.paper-foot .btn.primary');
-  await page.waitForSelector('.score');
+  await page.click('.exam-foot .btn.primary');
+  await page.waitForSelector('.exam-result-card');
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.waitForTimeout(500);
+  await shot('08-exam-graded');
+  await shot('08b-exam-graded-full', true);
+
+  await view('map');
+  await shot('09-progress');
+  await shot('09b-progress-full', true);
+
+  await view('review');
   await page.waitForTimeout(300);
-  await shot('06-exam-graded');
-  await page.screenshot({ path: `${OUT}/${name}-06b-exam-graded-full.png`, fullPage: true });
+  await shot('10-review');
+  const reveal = page.locator('.flip-scene .btn.primary').first();
+  if (await reveal.count()) {
+    await reveal.click();
+    await page.waitForTimeout(500);
+    await shot('11-review-answer');
+  }
 
-  await nav(3);
-  await shot('07-topic-map');
+  await view('home');
+  await page.waitForTimeout(500);
+  await shot('12-home-after-practice');
 
-  await nav(4);
-  await page.click('.view .row .btn');
-  await page.waitForTimeout(200);
-  await page.click('.card .btn.primary');
-  await page.waitForTimeout(200);
-  await shot('08-review');
-
-  await nav(5);
-  await page.click('.radio-card >> nth=1');
-  await shot('09-settings');
+  await view('settings');
+  await shot('13-settings');
   await ctx.close();
 }
 
