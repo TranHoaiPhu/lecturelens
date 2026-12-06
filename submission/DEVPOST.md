@@ -64,7 +64,7 @@ The interface comes in **9 languages** (English, Tiếng Việt, Español, Fran�
 
 ## What's next for LectureLens
 
-- A small multilingual embedding model running in the browser (for example via WebGPU) to match English questions to Vietnamese lectures.
+- WebGPU acceleration for the on-device embedding model, and a small on-device model that paraphrases answers without any key.
 - Slide (.pptx) import, and an OCR fallback for scanned PDFs that runs on-device.
 - Shared class decks, where a lecturer publishes slides and students practise against them.
 - Pilots with UIT study groups before the January exam season.
