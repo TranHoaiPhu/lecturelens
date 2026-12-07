@@ -1,0 +1,211 @@
+1
+00:00:00,450 --> 00:00:03,767
+Hi, I'm Phú, a student at UIT in Vietnam.
+
+2
+00:00:03,892 --> 00:00:07,080
+This is LectureLens, my first hackathon project,
+
+3
+00:00:07,191 --> 00:00:08,137
+built solo.
+
+4
+00:00:08,261 --> 00:00:11,513
+It's a study agent that only answers from your own lectures.
+
+5
+00:00:13,612 --> 00:00:16,981
+Before exams, I study from my lecturer's slides,
+
+6
+00:00:17,001 --> 00:00:20,563
+but chatbots answer from the internet, and I can't check them.
+
+7
+00:00:20,688 --> 00:00:23,941
+So LectureLens works only from your own PDFs.
+
+8
+00:00:24,065 --> 00:00:27,369
+You can upload yours, or try one of five sample courses.
+
+9
+00:00:27,492 --> 00:00:30,165
+I'll open Data Structures and Algorithms.
+
+10
+00:00:32,506 --> 00:00:34,173
+Everything runs in the browser.
+
+11
+00:00:34,299 --> 00:00:38,969
+A small multilingual AI model, multilingual-e5-small,
+
+12
+00:00:39,028 --> 00:00:42,023
+loads on your device through transformers.js.
+
+13
+00:00:42,147 --> 00:00:45,605
+There's no server, no API key and no cost,
+
+14
+00:00:45,652 --> 00:00:47,770
+and your files never leave your computer.
+
+15
+00:00:48,961 --> 00:00:51,866
+Let me ask, what is the worst case of quicksort?
+
+16
+00:00:51,991 --> 00:00:54,883
+Every sentence of the answer is quoted from my lecture,
+
+17
+00:00:54,993 --> 00:00:57,460
+tagged with the document and the page number.
+
+18
+00:00:57,584 --> 00:01:01,095
+Click a citation, and the real PDF page opens,
+
+19
+00:01:01,115 --> 00:01:02,537
+with the sentence highlighted.
+
+20
+00:01:03,736 --> 00:01:05,378
+Now the multilingual part.
+
+21
+00:01:05,503 --> 00:01:09,026
+I'll ask in Spanish: how does a hash table handle collisions?
+
+22
+00:01:09,150 --> 00:01:13,176
+These lectures are in English, but the on-device model matches meaning,
+
+23
+00:01:13,209 --> 00:01:16,513
+not just words, so it still finds the right passage.
+
+24
+00:01:17,693 --> 00:01:19,863
+And if my materials don't cover something,
+
+25
+00:01:19,897 --> 00:01:22,531
+like the capital of France, it says so,
+
+26
+00:01:22,629 --> 00:01:26,281
+and shows the closest passages, instead of making something up.
+
+27
+00:01:27,475 --> 00:01:30,985
+Practice mode reads the past exam and learns its style:
+
+28
+00:01:31,109 --> 00:01:34,504
+three multiple choice questions, one true or false,
+
+29
+00:01:34,524 --> 00:01:37,042
+three written questions, sixty minutes.
+
+30
+00:01:37,167 --> 00:01:40,368
+Then it writes a new exam in that format from my lectures.
+
+31
+00:01:40,492 --> 00:01:43,294
+I'll answer a few questions, write a short essay,
+
+32
+00:01:43,314 --> 00:01:44,196
+and submit.
+
+33
+00:01:51,364 --> 00:01:52,774
+It grades instantly.
+
+34
+00:01:52,899 --> 00:01:57,093
+Multiple choice is exact, and written answers are scored on the key ideas
+
+35
+00:01:57,113 --> 00:01:58,110
+from the lecture.
+
+36
+00:01:58,234 --> 00:02:00,366
+Every mistake shows the correct answer,
+
+37
+00:02:00,386 --> 00:02:01,706
+and the page to reread.
+
+38
+00:02:02,901 --> 00:02:06,927
+The progress map shows my weak topics, and one click builds an exam for
+
+39
+00:02:06,947 --> 00:02:08,048
+just that section.
+
+40
+00:02:08,173 --> 00:02:11,915
+Missed questions become spaced repetition cards automatically,
+
+41
+00:02:12,129 --> 00:02:14,325
+so I review them right before I forget.
+
+42
+00:02:15,516 --> 00:02:18,975
+The interface comes in nine languages, picked from your browser.
+
+43
+00:02:19,100 --> 00:02:21,695
+Here it is in Japanese, and back to English.
+
+44
+00:02:21,819 --> 00:02:23,564
+There are also five themes.
+
+45
+00:02:23,688 --> 00:02:25,716
+Here's dark, and here's sakura.
+
+46
+00:02:26,907 --> 00:02:31,346
+Settings: you can optionally add your own Gemini key for natural paraphrasing
+
+47
+00:02:31,366 --> 00:02:32,801
+and photo OCR.
+
+48
+00:02:32,927 --> 00:02:35,702
+Even then, it may only cite your passages.
+
+49
+00:02:35,826 --> 00:02:38,331
+Without a key, everything stays offline.
+
+50
+00:02:39,522 --> 00:02:41,937
+LectureLens is open source and free.
+
+51
+00:02:42,062 --> 00:02:44,902
+Try the live demo, or read the code on GitHub.
+
+52
+00:02:45,026 --> 00:02:48,987
+I built it with AI coding assistance, which I disclosed in the write-up.
+
+53
+00:02:49,111 --> 00:02:50,250
+Thanks for watching!

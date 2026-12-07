@@ -1,0 +1,62 @@
+[
+ {
+  "id": "title",
+  "title": "Title card",
+  "text": "Hi, I'm Phú, a student at UIT in Vietnam. This is LectureLens, my first hackathon project, built solo. It's a study agent that only answers from your own lectures."
+ },
+ {
+  "id": "picker",
+  "title": "Course picker",
+  "text": "Before exams, I study from my lecturer's slides, but chatbots answer from the internet, and I can't check them. So LectureLens works only from your own PDFs. You can upload yours, or try one of five sample courses. I'll open Data Structures and Algorithms."
+ },
+ {
+  "id": "model",
+  "title": "On-device AI",
+  "text": "Everything runs in the browser. A small multilingual AI model, multilingual-e5-small, loads on your device through transformers dot js. There's no server, no API key and no cost, and your files never leave your computer."
+ },
+ {
+  "id": "ask",
+  "title": "Cited answer",
+  "text": "Let me ask, what is the worst case of quicksort? Every sentence of the answer is quoted from my lecture, tagged with the document and the page number. Click a citation, and the real PDF page opens, with the sentence highlighted."
+ },
+ {
+  "id": "cross",
+  "title": "Cross-language",
+  "text": "Now the multilingual part. I'll ask in Spanish: how does a hash table handle collisions? These lectures are in English, but the on-device model matches meaning, not just words, so it still finds the right passage."
+ },
+ {
+  "id": "refuse",
+  "title": "Refusal",
+  "text": "And if my materials don't cover something, like the capital of France, it says so, and shows the closest passages, instead of making something up."
+ },
+ {
+  "id": "practice",
+  "title": "Practice exam",
+  "text": "Practice mode reads the past exam and learns its style: three multiple choice questions, one true or false, three written questions, sixty minutes. Then it writes a new exam in that format from my lectures. I'll answer a few questions, write a short essay, and submit."
+ },
+ {
+  "id": "grade",
+  "title": "Grading",
+  "text": "It grades instantly. Multiple choice is exact, and written answers are scored on the key ideas from the lecture. Every mistake shows the correct answer, and the page to reread."
+ },
+ {
+  "id": "progress",
+  "title": "Progress and review",
+  "text": "The progress map shows my weak topics, and one click builds an exam for just that section. Missed questions become spaced repetition cards automatically, so I review them right before I forget."
+ },
+ {
+  "id": "themes",
+  "title": "Languages and themes",
+  "text": "The interface comes in nine languages, picked from your browser. Here it is in Japanese, and back to English. There are also five themes. Here's dark, and here's sakura."
+ },
+ {
+  "id": "settings",
+  "title": "Settings",
+  "text": "Settings: you can optionally add your own Gemini key for natural paraphrasing and photo OCR. Even then, it may only cite your passages. Without a key, everything stays offline."
+ },
+ {
+  "id": "end",
+  "title": "End card",
+  "text": "LectureLens is open source and free. Try the live demo, or read the code on GitHub. I built it with AI coding assistance, which I disclosed in the write-up. Thanks for watching!"
+ }
+]

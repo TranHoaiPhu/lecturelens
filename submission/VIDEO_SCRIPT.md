@@ -1,22 +1,50 @@
-# LectureLens: demo video script (target 2:45, hard limit 4:00)
+# Demo video script (v2, English voiceover)
 
-**Recording setup:** a browser at 1440×900 (or a phone for shot 9). Open https://tranhoaiphu.github.io/lecturelens/?sample=1 in a fresh profile, or run "Delete all data" in Settings first. Record with OBS or the built-in screen recorder and narrate live, or record the voice-over separately. The narration and the UI are in English; the sample course is English too.
+The finished video is `submission/video-v2/lecturelens-demo-v2.mp4` (about 2:50, 1080p) with `lecturelens-demo-v2.srt` for YouTube captions. It is a real recording of the live demo: https://tranhoaiphu.github.io/lecturelens/?sample=1&lang=en. The scene table below is the narration that was recorded. To re-record, see `submission/video-v2/` (`tts.py`, `record.mjs`, `build.py`).
 
-| # | Time | On screen | Narration (suggested) |
-|---|------|-----------|------------------------|
-| 1 | 0:00–0:15 | Your face or a title card: "LectureLens: study from your own lectures". | "Hi, I'm Phú, a student at UIT in Vietnam, and this is my first hackathon. Before exams we study from our lecturer's slides, but chatbots answer from the internet. The answers often don't match what we were taught, and there's no way to check them." |
-| 2 | 0:15–0:35 | The library screen with the 4 sample PDFs. Hover the headings line and the "Past exam" tag. | "LectureLens only uses your own files. Here's a sample Data Structures course I wrote in English: three lectures and a past midterm. Everything runs in the browser, with no server and no API key." |
-| 3 | 0:35–1:05 | Ask: type `What is the worst case of quicksort?`. The answer appears with citations [1] [2]. Click [1]; the drawer shows the rendered page 4 with the sentence highlighted. | "I ask 'What is the worst case of quicksort?' Every sentence in the answer is quoted from my lecture, with the page number. Click a citation and you see the actual PDF page, highlighted. No guessing." |
-| 4 | 1:05–1:20 | Ask a second question such as `How does a hash table resolve collisions?`. Then type `What is the capital of France?` and get the refusal. | "It answers from my slides, in my slides' own words. And if I ask something my materials don't cover, like the capital of France, it says so instead of hallucinating." |
-| 5 | 1:20–1:50 | Practice exam: point at "Style learned from 04-sample-midterm…: 3 multiple choice · 1 true/false · 3 written · 60 min". Click "New exam" and scroll the exam paper. | "Next, practice. LectureLens read the past exam and learned its style: the mix of question types, the points, the 60-minute limit, even the section names. Then it wrote a new exam in that format from my lectures. Every question is tied to a source sentence." |
-| 6 | 1:50–2:10 | Answer a few questions, write a short essay, and click Submit. Show the score, a wrong answer with its citation, and the essay's key ideas in green and red. | "Submit, and it grades instantly. Each mistake shows the correct answer and the page to reread. Written answers are checked against the key ideas from the lecture." |
-| 7 | 2:10–2:25 | The topic map with tiles coloured by mastery and the "Review first" list. Click "Practise this" on a weak topic. | "The topic map shows where I'm weak: quicksort and binary search trees. One click builds an exam on just that section." |
-| 8 | 2:25–2:40 | Review: a missed question appears as a flashcard. Click "Show answer" and then "Good"; the next interval is shown. | "Missed questions become spaced-repetition cards automatically, so I review them right before they fade." |
-| 9 | 2:40–2:55 | Open the language picker (9 languages), then show the phone layout. Settings: the Offline / Gemini (your key) choice and the disclaimer. | "There are nine interface languages, and you can upload lecture PDFs in any language, it works on a phone, and it's private by default. If you have a Gemini key, you can add it for natural paraphrasing and photo OCR. Even then, it's only allowed to cite your passages, and bad citations are thrown out." |
-| 10 | 2:55–3:05 | Title card with the GitHub and demo URLs. | "LectureLens is open source and free. It's a study aid you can check, built on your own lectures. Thanks!" |
+If you prefer to record live yourself: open the live demo in a fresh profile at 1440×900, zoom to 110%, keep the cursor slow, and follow the same scenes and voiceover.
 
-**Tips**
-- Keep the cursor slow and zoom (Ctrl/Cmd +) to 110% so the text is readable.
-- Before recording, practise once so the exam you generate includes at least one wrong answer to show.
-- Add captions; YouTube's auto-captions work for English narration.
-- Upload as Public or Unlisted on YouTube and paste the link into Devpost.
+
+English voiceover (Microsoft Edge neural voice `en-US-AndrewNeural`, generated with the free `edge-tts` package, no key). Real screen recording of the live site (https://tranhoaiphu.github.io/lecturelens/, commit b6504a0), 1920×1080 H.264 + AAC. Total length 2:50 (`lecturelens-demo-v2.mp4`). Captions: `lecturelens-demo-v2.srt`.
+
+| # | Time | Scene | On screen | Narration |
+|---|------|-------|-----------|-----------|
+| 1 | 0:00–0:12 | Title card | Title card: LectureLens, "Study from your own lecture PDFs", Phú · UIT student · first hackathon · solo build. | Hi, I'm Phú, a student at UIT in Vietnam. This is LectureLens, my first hackathon project, built solo. It's a study agent that only answers from your own lectures. |
+| 2 | 0:13–0:32 | Course picker | Onboarding with the five English sample courses; the cursor hovers each card, then opens Data Structures and Algorithms. | Before exams, I study from my lecturer's slides, but chatbots answer from the internet, and I can't check them. So LectureLens works only from your own PDFs. You can upload yours, or try one of five sample courses. I'll open Data Structures and Algorithms. |
+| 3 | 0:32–0:48 | On-device AI | Home dashboard; the "AI model" chip in the header is highlighted while it goes from loading to "AI model ready · on-device". | Everything runs in the browser. A small multilingual AI model, multilingual-e5-small, loads on your device through transformers.js. There's no server, no API key and no cost, and your files never leave your computer. |
+| 4 | 0:48–1:03 | Cited answer | Ask: type "What is the worst case of quicksort?" The cited answer appears. Click the citation: the PDF page opens with the sentence highlighted. | Let me ask, what is the worst case of quicksort? Every sentence of the answer is quoted from my lecture, tagged with the document and the page number. Click a citation, and the real PDF page opens, with the sentence highlighted. |
+| 5 | 1:03–1:17 | Cross-language | Ask in Spanish: "¿Cómo funciona una tabla hash cuando hay colisiones?" The English passages on hash-table collisions are found ("Semantic match", 79%). | Now the multilingual part. I'll ask in Spanish: how does a hash table handle collisions? These lectures are in English, but the on-device model matches meaning, not just words, so it still finds the right passage. |
+| 6 | 1:17–1:27 | Refusal | Ask "What is the capital of France?": "Not in your lectures", with the closest passages. | And if my materials don't cover something, like the capital of France, it says so, and shows the closest passages, instead of making something up. |
+| 7 | 1:27–1:50 | Practice exam | Practice: style learned from 04-sample-midterm.pdf (3 MCQ, 1 T/F, 3 written, 60 min); New exam; answer a few questions and type a short essay. | Practice mode reads the past exam and learns its style: three multiple choice questions, one true or false, three written questions, sixty minutes. Then it writes a new exam in that format from my lectures. I'll answer a few questions, write a short essay, and submit. |
+| 8 | 1:50–2:02 | Grading | Submit: score, correct/missed, correct answers, "View source" links. | It grades instantly. Multiple choice is exact, and written answers are scored on the key ideas from the lecture. Every mistake shows the correct answer, and the page to reread. |
+| 9 | 2:02–2:15 | Progress and review | Progress topic map (weak topics by colour), then the spaced-repetition cards made from missed questions. | The progress map shows my weak topics, and one click builds an exam for just that section. Missed questions become spaced repetition cards automatically, so I review them right before I forget. |
+| 10 | 2:15–2:26 | Languages and themes | Switch the UI to Japanese and back to English; open the theme menu: Warm Dark, then Sakura. | The interface comes in nine languages, picked from your browser. Here it is in Japanese, and back to English. There are also five themes. Here's dark, and here's sakura. |
+| 11 | 2:26–2:39 | Settings | Settings: AI mode, Offline (default) vs Gemini (your own key). No key is entered. | Settings: you can optionally add your own Gemini key for natural paraphrasing and photo OCR. Even then, it may only cite your passages. Without a key, everything stays offline. |
+| 12 | 2:39–2:50 | End card | End card: demo URL, GitHub URL, "Built with AI coding assistance (disclosed in the write-up)". | LectureLens is open source and free. Try the live demo, or read the code on GitHub. I built it with AI coding assistance, which I disclosed in the write-up. Thanks for watching! |
+
+## Full voiceover text
+
+**Title card.** Hi, I'm Phú, a student at UIT in Vietnam. This is LectureLens, my first hackathon project, built solo. It's a study agent that only answers from your own lectures.
+
+**Course picker.** Before exams, I study from my lecturer's slides, but chatbots answer from the internet, and I can't check them. So LectureLens works only from your own PDFs. You can upload yours, or try one of five sample courses. I'll open Data Structures and Algorithms.
+
+**On-device AI.** Everything runs in the browser. A small multilingual AI model, multilingual-e5-small, loads on your device through transformers.js. There's no server, no API key and no cost, and your files never leave your computer.
+
+**Cited answer.** Let me ask, what is the worst case of quicksort? Every sentence of the answer is quoted from my lecture, tagged with the document and the page number. Click a citation, and the real PDF page opens, with the sentence highlighted.
+
+**Cross-language.** Now the multilingual part. I'll ask in Spanish: how does a hash table handle collisions? These lectures are in English, but the on-device model matches meaning, not just words, so it still finds the right passage.
+
+**Refusal.** And if my materials don't cover something, like the capital of France, it says so, and shows the closest passages, instead of making something up.
+
+**Practice exam.** Practice mode reads the past exam and learns its style: three multiple choice questions, one true or false, three written questions, sixty minutes. Then it writes a new exam in that format from my lectures. I'll answer a few questions, write a short essay, and submit.
+
+**Grading.** It grades instantly. Multiple choice is exact, and written answers are scored on the key ideas from the lecture. Every mistake shows the correct answer, and the page to reread.
+
+**Progress and review.** The progress map shows my weak topics, and one click builds an exam for just that section. Missed questions become spaced repetition cards automatically, so I review them right before I forget.
+
+**Languages and themes.** The interface comes in nine languages, picked from your browser. Here it is in Japanese, and back to English. There are also five themes. Here's dark, and here's sakura.
+
+**Settings.** Settings: you can optionally add your own Gemini key for natural paraphrasing and photo OCR. Even then, it may only cite your passages. Without a key, everything stays offline.
+
+**End card.** LectureLens is open source and free. Try the live demo, or read the code on GitHub. I built it with AI coding assistance, which I disclosed in the write-up. Thanks for watching!
+

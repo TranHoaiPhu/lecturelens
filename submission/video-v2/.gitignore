@@ -1,0 +1,8 @@
+frames/
+frames.json
+raw/
+audio_mix.m4a
+concat.txt
+venv/
+*.mp4
+audio/

@@ -1,0 +1,67 @@
+{
+ "t0epoch": 1796659079.276,
+ "trim0": 0.526,
+ "marks": [
+  {
+   "id": "title",
+   "start": 0.526,
+   "end": 12.783
+  },
+  {
+   "id": "picker",
+   "start": 13.688,
+   "end": 32.581
+  },
+  {
+   "id": "model",
+   "start": 32.582,
+   "end": 49.037
+  },
+  {
+   "id": "ask",
+   "start": 49.037,
+   "end": 63.812
+  },
+  {
+   "id": "cross",
+   "start": 63.812,
+   "end": 77.769
+  },
+  {
+   "id": "refuse",
+   "start": 77.769,
+   "end": 87.55
+  },
+  {
+   "id": "practice",
+   "start": 87.551,
+   "end": 111.44
+  },
+  {
+   "id": "grade",
+   "start": 111.44,
+   "end": 122.976
+  },
+  {
+   "id": "progress",
+   "start": 122.977,
+   "end": 135.591
+  },
+  {
+   "id": "themes",
+   "start": 135.592,
+   "end": 146.983
+  },
+  {
+   "id": "settings",
+   "start": 146.983,
+   "end": 159.597
+  },
+  {
+   "id": "end",
+   "start": 159.598,
+   "end": 171.517
+  }
+ ],
+ "errors": []
+}

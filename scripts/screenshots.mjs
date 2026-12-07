@@ -29,7 +29,7 @@ const COURSE_PROMPTS = {
   'dsa-en': {
     lang: 'en',
     ask: 'What is the worst case of quicksort?',
-    essay: 'Dùng chiến lược chia để trị, độ phức tạp O(n log n) trung bình, xấu nhất O(n²).',
+    essay: 'Quicksort partitions the array around a pivot and sorts each part recursively; the average case is O(n log n) and the worst case is O(n²).',
   },
   'biology-en': {
     lang: 'en',
@@ -104,7 +104,7 @@ async function session(name, viewport, lang) {
     const opt = await q.$('label, .opt-tile, [role=radio]');
     if (opt) await opt.click().catch(() => {});
     const ta = await q.$('textarea');
-    if (ta) await ta.fill('Dùng chiến lược chia để trị, độ phức tạp O(n log n) trung bình, xấu nhất O(n²).');
+    if (ta) await ta.fill('Quicksort partitions the array around a pivot and sorts each part recursively; the average case is O(n log n) and the worst case is O(n²).');
   }
   await page.click('.exam-foot .btn.primary');
   await page.waitForSelector('.exam-result-card');
@@ -209,7 +209,7 @@ async function themeSession(name, viewport, theme, lang = 'en') {
     const opt = await q.$('label, .opt-tile, [role=radio]');
     if (opt) await opt.click().catch(() => {});
     const ta = await q.$('textarea');
-    if (ta) await ta.fill('Dùng chiến lược chia để trị, độ phức tạp O(n log n) trung bình, xấu nhất O(n²).');
+    if (ta) await ta.fill('Quicksort partitions the array around a pivot and sorts each part recursively; the average case is O(n log n) and the worst case is O(n²).');
   }
   await page.click('.exam-foot .btn.primary');
   await page.waitForSelector('.exam-result-card');
