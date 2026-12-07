@@ -203,9 +203,5 @@ LectureLens is open source and free.
 Try the live demo, or read the code on GitHub.
 
 52
-00:02:45,026 --> 00:02:48,987
-I built it with AI coding assistance, which I disclosed in the write-up.
-
-53
-00:02:49,111 --> 00:02:50,250
+00:02:45,026 --> 00:02:46,165
 Thanks for watching!

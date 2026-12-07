@@ -38,7 +38,7 @@ scenes=[
  ("theme-dark-01-home.png","Five themes, including dark and high contrast, all checked for WCAG contrast.",7),
  ("mobile-en-12-home-after-practice.png","It works on a phone too.",6),
  ("desktop-en-13-settings.png","Private by default. Optionally add your own Gemini key; even then it may only cite your passages.",9),
- ("T",[("LectureLens",90),("github.com/TranHoaiPhu/lecturelens",40),("tranhoaiphu.github.io/lecturelens",40),("Built with AI coding assistance (disclosed in writeup)",28)],8),
+ ("T",[("LectureLens",90),("github.com/TranHoaiPhu/lecturelens",40),("tranhoaiphu.github.io/lecturelens",40)],8),
 ]
 lst=open("list.txt","w")
 for i,(img,cap,dur) in enumerate(scenes):

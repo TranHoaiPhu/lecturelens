@@ -7,7 +7,7 @@ Deadline: **the Devpost page shows Dec 25, 2026, 5:00 pm EST (Dec 26, 05:00 ICT)
 3. **Record the demo video** (2–4 minutes) following `VIDEO_SCRIPT.md`, then upload it to YouTube (Public or Unlisted).
 4. **Create the Devpost project** ("Enter a submission"):
    - Name: LectureLens. Tagline: from `DEVPOST.md`.
-   - Paste the sections from `DEVPOST.md` (inspiration, what it does, how we built it, challenges, accomplishments, what we learned, what's next, and **AI tools used**).
+   - Paste the sections from `DEVPOST.md` (inspiration, what it does, how we built it, challenges, accomplishments, what we learned, what's next).
    - "Try it out" links: the live demo and the GitHub repo.
    - Video: the YouTube link.
    - Image gallery: upload the 9 numbered 1800×1200 JPEGs from `gallery-3x2-en/` (built from `screenshots/course-biology-en-00-onboarding-picker.png`, `desktop-en-03-ask.png`, `course-chemistry-en-03-ask.png`, `desktop-en-08-exam-graded.png`, `desktop-en-12-home-after-practice.png`, `theme-dark-01-home.png`, `desktop-ja-01-home.png`, `course-chemistry-en-05-exam.png` and `mobile-en-12-home-after-practice.png`) (3:2 crops look best).

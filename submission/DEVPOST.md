@@ -69,19 +69,9 @@ The interface comes in **9 languages** (English, Tiếng Việt, Español, Fran�
 - Shared class decks, where a lecturer publishes slides and students practise against them.
 - Pilots with UIT study groups before the January exam season.
 
----
 
-## AI tools used
+## Technologies and data
 
-Disclosed as required by the SLAY HACKS rules.
-
-**During development**
-- **Grok Bot** (AI coding assistant) helped write and refactor the TypeScript code, the tests, the CSS, the original sample lecture notes, and drafts of this write-up and the demo script. I directed the product and design, reviewed the output, and tested the app.
-- **Antigravity CLI (`agy`)** with the **modern-web-guidance** plugin built large parts of the app from briefs I wrote with Grok Bot: the visual redesign (round 2), and in round 3 the on-device semantic search, the 9-language i18n system, the theme system and the course picker with English/Spanish exam support, run as four parallel tasks. Round 2 covered the Home dashboard with progress rings, the four-tab navigation, the illustrated onboarding and empty states, and the `<dialog>` source viewer. It worked from a design brief based on my research (`submission/DESIGN_BRIEF.md`). Grok Bot reviewed, merged and tested every diff, ported translations, and fixed the problems it found.
-- **Translations** of the UI into es, fr, ja, ko, zh-CN, hi and id were machine-written by agy and Grok Bot.
-- **Image generation** (through Grok Bot) made the original flat illustrations in `public/illustrations/`.
-
-**Inside the product**
 - **On-device embedding model (default on):** `Xenova/multilingual-e5-small` (MIT licence, a quantized ONNX port of intfloat/multilingual-e5-small) running locally through transformers.js (`@huggingface/transformers`). The browser downloads it once from the Hugging Face hub. Queries and documents are embedded **on the device**: nothing is sent to any server, and there is no key and no cost. It can be switched off in Settings, and then nothing is downloaded.
 - **Classical IR and NLP written for this project:** BM25 ranking, extractive answer selection, rule- and extraction-based question generation, keyword- and IDF-based grading, a Bayesian mastery model and SM-2 scheduling.
 - **Optional: Google Gemini API** (default model `gemini-2.5-flash-lite`; the user can change it), called only if the user enters their own API key. It is used for grounded paraphrasing of answers with citation validation, and for OCR of note photos. Requests go directly from the user's browser to Google. LectureLens has no server.

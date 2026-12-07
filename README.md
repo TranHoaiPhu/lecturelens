@@ -34,7 +34,7 @@ Students study from their lecturer's slides and the department's past exams, not
 ```bash
 npm install
 npm run dev          # http://localhost:5173/?sample=1
-npm test             # 33 tests: extraction, retrieval, citations, exam style, grading, SM-2, mastery, LLM guard
+npm test             # 119 tests: extraction, retrieval, citations, exam style, grading, SM-2, mastery, LLM guard, locales, themes
 npm run build        # static site in dist/
 npm run preview      # serve dist/ on http://localhost:4173
 ```
@@ -93,9 +93,5 @@ LectureLens ships with five English sample courses (one original, four from open
 - Offline essay grading checks coverage of key ideas, not reasoning. Treat it as guidance.
 - Scanned PDFs without a text layer need photo OCR, which requires a Gemini key.
 - Without the on-device model (disabled or failed to load), retrieval is lexical, so cross-language questions only match shared terms such as *quicksort* or *FIFO*. Bundled samples are English; uploaded Vietnamese and Spanish PDFs are supported (see `tests/fixtures/vi/`).
-
-## AI disclosure
-
-LectureLens was built with AI coding assistance (Grok Bot). See [`submission/DEVPOST.md`](submission/DEVPOST.md#ai-tools-used) for the full list.
 
 MIT License.

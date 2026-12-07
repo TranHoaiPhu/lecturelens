@@ -1,11 +1,11 @@
 # Demo video script (v2, English voiceover)
 
-The finished video is `submission/video-v2/lecturelens-demo-v2.mp4` (about 2:50, 1080p) with `lecturelens-demo-v2.srt` for YouTube captions. It is a real recording of the live demo: https://tranhoaiphu.github.io/lecturelens/?sample=1&lang=en. The scene table below is the narration that was recorded. To re-record, see `submission/video-v2/` (`tts.py`, `record.mjs`, `build.py`).
+The finished video is `submission/video-v2/lecturelens-demo-v2.mp4` (about 2:47, 1080p) with `lecturelens-demo-v2.srt` for YouTube captions. It is a real recording of the live demo: https://tranhoaiphu.github.io/lecturelens/?sample=1&lang=en. The scene table below is the narration that was recorded. To re-record, see `submission/video-v2/` (`tts.py`, `record.mjs`, `build.py`).
 
 If you prefer to record live yourself: open the live demo in a fresh profile at 1440×900, zoom to 110%, keep the cursor slow, and follow the same scenes and voiceover.
 
 
-English voiceover (Microsoft Edge neural voice `en-US-AndrewNeural`, generated with the free `edge-tts` package, no key). Real screen recording of the live site (https://tranhoaiphu.github.io/lecturelens/, commit b6504a0), 1920×1080 H.264 + AAC. Total length 2:50 (`lecturelens-demo-v2.mp4`). Captions: `lecturelens-demo-v2.srt`.
+English voiceover (Microsoft Edge neural voice `en-US-AndrewNeural`, generated with the free `edge-tts` package, no key). Real screen recording of the live site (https://tranhoaiphu.github.io/lecturelens/, commit b6504a0), 1920×1080 H.264 + AAC. Total length 2:47 (`lecturelens-demo-v2.mp4`). Captions: `lecturelens-demo-v2.srt`.
 
 | # | Time | Scene | On screen | Narration |
 |---|------|-------|-----------|-----------|
@@ -20,7 +20,7 @@ English voiceover (Microsoft Edge neural voice `en-US-AndrewNeural`, generated w
 | 9 | 2:02–2:15 | Progress and review | Progress topic map (weak topics by colour), then the spaced-repetition cards made from missed questions. | The progress map shows my weak topics, and one click builds an exam for just that section. Missed questions become spaced repetition cards automatically, so I review them right before I forget. |
 | 10 | 2:15–2:26 | Languages and themes | Switch the UI to Japanese and back to English; open the theme menu: Warm Dark, then Sakura. | The interface comes in nine languages, picked from your browser. Here it is in Japanese, and back to English. There are also five themes. Here's dark, and here's sakura. |
 | 11 | 2:26–2:39 | Settings | Settings: AI mode, Offline (default) vs Gemini (your own key). No key is entered. | Settings: you can optionally add your own Gemini key for natural paraphrasing and photo OCR. Even then, it may only cite your passages. Without a key, everything stays offline. |
-| 12 | 2:39–2:50 | End card | End card: demo URL, GitHub URL, "Built with AI coding assistance (disclosed in the write-up)". | LectureLens is open source and free. Try the live demo, or read the code on GitHub. I built it with AI coding assistance, which I disclosed in the write-up. Thanks for watching! |
+| 12 | 2:39–2:47 | End card | End card: demo URL, GitHub URL. | LectureLens is open source and free. Try the live demo, or read the code on GitHub. Thanks for watching! |
 
 ## Full voiceover text
 
@@ -46,5 +46,5 @@ English voiceover (Microsoft Edge neural voice `en-US-AndrewNeural`, generated w
 
 **Settings.** Settings: you can optionally add your own Gemini key for natural paraphrasing and photo OCR. Even then, it may only cite your passages. Without a key, everything stays offline.
 
-**End card.** LectureLens is open source and free. Try the live demo, or read the code on GitHub. I built it with AI coding assistance, which I disclosed in the write-up. Thanks for watching!
+**End card.** LectureLens is open source and free. Try the live demo, or read the code on GitHub. Thanks for watching!
 

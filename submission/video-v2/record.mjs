@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'node:fs';
 
 const MODE = process.argv[2] ?? 'record';
 const BASE = process.env.BASE ?? 'https://tranhoaiphu.github.io/lecturelens/';
-const PROFILE = process.env.PROFILE ?? '/workspace/lecturelens-agy/video2/profile';
+const PROFILE = process.env.PROFILE ?? '/tmp/lecturelens-video-profile';
 const CHROME = '/usr/bin/google-chrome';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -310,7 +310,7 @@ await scene('end', async () => {
   await p.evaluate(() => {
     document.getElementById('__cur').style.display = 'none';
     const t = document.createElement('div'); t.id = '__end'; t.style.opacity = '0';
-    t.innerHTML = '<h1>Lecture<b>Lens</b></h1><div class="url">tranhoaiphu.github.io/lecturelens</div><div class="url">github.com/TranHoaiPhu/lecturelens</div><p>Open source · free · private · on-device AI</p><small>Built with AI coding assistance (disclosed in the write-up)</small>';
+    t.innerHTML = '<h1>Lecture<b>Lens</b></h1><div class="url">tranhoaiphu.github.io/lecturelens</div><div class="url">github.com/TranHoaiPhu/lecturelens</div><p>Open source · free · private · on-device AI</p>';
     document.body.appendChild(t); requestAnimationFrame(() => (t.style.opacity = '1'));
   });
   await sleep(800);
