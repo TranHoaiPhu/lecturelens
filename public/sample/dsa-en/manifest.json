@@ -1,0 +1,18 @@
+[
+  {
+    "file": "01-complexity-and-sorting.pdf",
+    "title": "Lecture 1. Algorithm complexity and sorting algorithms"
+  },
+  {
+    "file": "02-linear-structures.pdf",
+    "title": "Lecture 2. Linked lists, stacks and queues"
+  },
+  {
+    "file": "03-trees-and-hash-tables.pdf",
+    "title": "Lecture 3. Binary search trees and hash tables"
+  },
+  {
+    "file": "04-sample-midterm.pdf",
+    "title": "Sample midterm exam. Data Structures and Algorithms"
+  }
+]

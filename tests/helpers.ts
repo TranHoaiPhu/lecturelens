@@ -24,11 +24,7 @@ export function listSampleCourses(): SampleCourseMeta[] {
   return JSON.parse(readFileSync('public/sample/courses.json', 'utf8')) as SampleCourseMeta[];
 }
 
-export async function loadSampleCourse(courseId = 'dsa-vi'): Promise<DocRec[]> {
-  const courses = listSampleCourses();
-  const course = courses.find((c) => c.id === courseId);
-  if (!course) throw new Error(`Unknown sample course: ${courseId}`);
-  const baseDir = course.dir ? join('public/sample', course.dir) : 'public/sample';
+async function loadDir(baseDir: string, sampleCourseId?: string): Promise<DocRec[]> {
   const manifest = JSON.parse(readFileSync(join(baseDir, 'manifest.json'), 'utf8')) as { file: string; title: string }[];
   const docs: DocRec[] = [];
   for (const m of manifest) {
@@ -45,13 +41,26 @@ export async function loadSampleCourse(courseId = 'dsa-vi'): Promise<DocRec[]> {
       pages,
       isExam: looksLikeExam(m.file, text),
       addedAt: 0,
-      sampleCourseId: course.id,
+      sampleCourseId,
       lang: detectLang(text),
     });
   }
   return docs;
 }
 
+/** A bundled English sample course (public/sample/<dir>). */
+export async function loadSampleCourse(courseId = 'dsa-en'): Promise<DocRec[]> {
+  const course = listSampleCourses().find((c) => c.id === courseId);
+  if (!course) throw new Error(`Unknown sample course: ${courseId}`);
+  return loadDir(course.dir ? join('public/sample', course.dir) : 'public/sample', course.id);
+}
+
+/** Test-only Vietnamese fixture (user-uploaded Vietnamese PDFs stay supported; not bundled in the app). */
+export async function loadViFixtureDocs(): Promise<DocRec[]> {
+  return loadDir('tests/fixtures/vi');
+}
+
+/** Default fixture for the Vietnamese-specific retrieval/exam tests. */
 export async function loadSampleDocs(): Promise<DocRec[]> {
-  return loadSampleCourse('dsa-vi');
+  return loadViFixtureDocs();
 }

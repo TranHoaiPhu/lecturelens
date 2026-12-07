@@ -159,6 +159,9 @@ export function buildSuggestions(index: Bm25Index, _uiLang: Lang, max = 4): stri
 
   // English (or French fallback)
   const lead: string[] = [];
+  if (topics.some((tp) => /Quicksort/i.test(tp))) lead.push('What is the worst case of quicksort?');
+  if (topics.some((tp) => /Hash tables/i.test(tp))) lead.push('How does a hash table resolve collisions?');
+  if (topics.some((tp) => /Isotopes and atomic number/i.test(tp))) lead.push('What are isotopes?');
   if (topics.some((tp) => /Mitochondria/i.test(tp))) lead.push('What does the mitochondrion do?');
   if (topics.some((tp) => /third law/i.test(tp))) lead.push("What does Newton's third law state?");
   if (topics.some((tp) => /Market equilibrium/i.test(tp))) lead.push('What is market equilibrium?');

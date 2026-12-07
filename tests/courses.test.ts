@@ -29,6 +29,7 @@ interface CourseSpec {
   };
   outOfScope: string[];
   docLangMarker: RegExp;
+  mcqPoints?: number;
 }
 
 const SPECS: CourseSpec[] = [
@@ -112,32 +113,51 @@ const SPECS: CourseSpec[] = [
     docLangMarker: /^(Which term|Fill in the blank|True or false|Explain|Describe|Compare|What |How |Why |State )/,
   },
   {
-    id: 'quimica-es',
-    lang: 'es',
-    expectedHeadings: [
-      '1.1 Qué es un átomo',
-      '1.3 El núcleo atómico',
-      '2.1 La tabla periódica',
-      '3.3 Enlace iónico',
-    ],
-    examFile: '04-examen-parcial-modelo.pdf',
+    id: 'chemistry-en',
+    lang: 'en',
+    expectedHeadings: ['1.1 What is an atom', '1.3 The nucleus', '2.1 What is the periodic table', '3.2 Ionic bonds'],
+    examFile: '04-sample-midterm.pdf',
     expectedStyle: {
       mcq: 3,
       tf: 1,
       essay: 3,
       durationMin: 60,
-      numbering: 'Pregunta',
-      objectiveTitle: 'Parte I. Opción múltiple',
-      essayTitle: 'Parte II. Desarrollo',
+      numbering: 'Question',
+      objectiveTitle: 'Part I. Multiple choice',
+      essayTitle: 'Part II. Written answers',
     },
     inScope: {
-      question: '¿Qué es un isótopo?',
+      question: 'What are isotopes?',
       docPrefix: '01-',
-      topicPattern: /1\.3 El núcleo atómico/i,
-      answerPattern: /isótopos|distinto número de neutrones/i,
+      topicPattern: /1\.[35] /i,
+      answerPattern: /isotope/i,
     },
-    outOfScope: ['¿Cuál es la capital de Francia?', 'What is the capital of France?'],
-    docLangMarker: /^(¿Qué |Complete el espacio|Verdadero o falso|Explique|Describa|Compare|Analice)/,
+    outOfScope: ['What is the capital of France?', 'Who won the 1998 World Cup?'],
+    docLangMarker: /^(Which term|Fill in the blank|True or false|Explain|Describe|Compare|What |How |Why |State )/,
+  },
+  {
+    id: 'dsa-en',
+    lang: 'en',
+    mcqPoints: 0.5,
+    expectedHeadings: ['1.5 Quicksort', '2.2 Stacks', '3.2 Binary search trees', '3.4 Hash tables'],
+    examFile: '04-sample-midterm.pdf',
+    expectedStyle: {
+      mcq: 3,
+      tf: 1,
+      essay: 3,
+      durationMin: 60,
+      numbering: 'Question',
+      objectiveTitle: 'Part I. Multiple choice',
+      essayTitle: 'Part II. Written answers',
+    },
+    inScope: {
+      question: 'What is the worst case of quicksort?',
+      docPrefix: '01-',
+      topicPattern: /1\.5 Quicksort/i,
+      answerPattern: /O\(n²\)/,
+    },
+    outOfScope: ['What is the capital of France?', 'How do I bake bread?'],
+    docLangMarker: /^(Which term|Fill in the blank|True or false|Explain|Describe|Compare|What |How |Why |State )/,
   },
 ];
 
@@ -169,7 +189,7 @@ describe.each(SPECS)('international sample course: $id', (spec) => {
   it('learns exam style (counts, duration, numbering, headings) from the past exam', () => {
     const s = learnStyle(docs);
     expect(s).toMatchObject(spec.expectedStyle);
-    expect(s.mcqPoints).toBe(1);
+    expect(s.mcqPoints).toBe(spec.mcqPoints ?? 1);
     expect(s.essayPoints).toBe(2);
   });
 
@@ -213,7 +233,7 @@ describe.each(SPECS)('international sample course: $id', (spec) => {
         } else if (q.type === 'essay') {
           expect(q.keywords!.length).toBeGreaterThanOrEqual(3);
           expect(gradeQuestion(q, q.reference).score).toBeGreaterThanOrEqual(0.8);
-          expect(gradeQuestion(q, 'I do not know / No sé.').score).toBe(0);
+          expect(gradeQuestion(q, 'I do not know.').score).toBe(0);
         }
       }
     }

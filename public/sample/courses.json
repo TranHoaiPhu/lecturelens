@@ -1,18 +1,17 @@
 [
   {
-    "id": "dsa-vi",
-    "lang": "vi",
-    "srcDir": "src",
-    "dir": "",
+    "id": "dsa-en",
+    "lang": "en",
+    "srcDir": "dsa-en",
+    "dir": "dsa-en",
     "name": {
-      "vi": "Cấu trúc dữ liệu và giải thuật",
       "en": "Data Structures and Algorithms"
     },
     "subject": "cs",
     "level": "University, year 1",
     "license": "MIT",
     "licenseUrl": "https://opensource.org/license/mit",
-    "attribution": "Original Vietnamese lecture notes and sample exam written by the LectureLens team (MIT licence).",
+    "attribution": "Original lecture notes and sample exam written by the LectureLens team (MIT licence).",
     "sources": []
   },
   {
@@ -21,8 +20,7 @@
     "srcDir": "biology-en",
     "dir": "biology-en",
     "name": {
-      "en": "Introduction to Biology",
-      "vi": "Nhập môn Sinh học"
+      "en": "Introduction to Biology"
     },
     "subject": "biology",
     "level": "Intro university",
@@ -53,8 +51,7 @@
     "srcDir": "physics-en",
     "dir": "physics-en",
     "name": {
-      "en": "Introduction to Physics: Mechanics",
-      "vi": "Nhập môn Vật lý: Cơ học"
+      "en": "Introduction to Physics: Mechanics"
     },
     "subject": "physics",
     "level": "Intro university",
@@ -85,8 +82,7 @@
     "srcDir": "economics-en",
     "dir": "economics-en",
     "name": {
-      "en": "Principles of Economics",
-      "vi": "Nguyên lý Kinh tế học"
+      "en": "Principles of Economics"
     },
     "subject": "economics",
     "level": "Intro university",
@@ -112,35 +108,33 @@
     ]
   },
   {
-    "id": "quimica-es",
-    "lang": "es",
-    "srcDir": "quimica-es",
-    "dir": "quimica-es",
+    "id": "chemistry-en",
+    "lang": "en",
+    "srcDir": "chemistry-en",
+    "dir": "chemistry-en",
     "name": {
-      "es": "Química general",
-      "en": "General Chemistry (Spanish)",
-      "vi": "Hóa học đại cương (tiếng Tây Ban Nha)"
+      "en": "General Chemistry"
     },
     "subject": "chemistry",
     "level": "Intro university",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
-    "attribution": "Extractos de Wikipedia en español, de los colaboradores de Wikipedia, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Secciones seleccionadas y editadas (encabezados renumerados, fórmulas eliminadas). Examen modelo redactado por el equipo de LectureLens.",
+    "attribution": "Excerpts from Wikipedia, by Wikipedia contributors, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/). Sections selected and lightly edited (headings renumbered, math markup removed). Sample exam written by the LectureLens team.",
     "sources": [
       {
-        "title": "Átomo",
-        "url": "https://es.wikipedia.org/w/index.php?oldid=176469556",
-        "file": "01-el-atomo.pdf"
+        "title": "Atom",
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1386107569",
+        "file": "01-the-atom.pdf"
       },
       {
-        "title": "Tabla periódica de los elementos",
-        "url": "https://es.wikipedia.org/w/index.php?oldid=176230615",
-        "file": "02-la-tabla-periodica.pdf"
+        "title": "Periodic table",
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1386639974",
+        "file": "02-the-periodic-table.pdf"
       },
       {
-        "title": "Enlace (química)",
-        "url": "https://es.wikipedia.org/w/index.php?oldid=175702256",
-        "file": "03-el-enlace-quimico.pdf"
+        "title": "Chemical bond",
+        "url": "https://en.wikipedia.org/w/index.php?oldid=1368837112",
+        "file": "03-chemical-bonds.pdf"
       }
     ]
   }

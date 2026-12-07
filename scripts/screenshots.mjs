@@ -26,9 +26,9 @@ async function waitReady(page, lang, selector = 'main h1', timeout = 15000) {
 }
 
 const COURSE_PROMPTS = {
-  'dsa-vi': {
-    lang: 'vi',
-    ask: 'Trường hợp xấu nhất của sắp xếp nhanh là gì?',
+  'dsa-en': {
+    lang: 'en',
+    ask: 'What is the worst case of quicksort?',
     essay: 'Dùng chiến lược chia để trị, độ phức tạp O(n log n) trung bình, xấu nhất O(n²).',
   },
   'biology-en': {
@@ -46,10 +46,10 @@ const COURSE_PROMPTS = {
     ask: 'What is market equilibrium?',
     essay: 'Market equilibrium occurs when quantity demanded equals quantity supplied and the market clears.',
   },
-  'quimica-es': {
-    lang: 'es',
-    ask: '¿Qué es un isótopo?',
-    essay: 'Los átomos de un mismo elemento tienen igual número atómico de protones y distinto número de neutrones.',
+  'chemistry-en': {
+    lang: 'en',
+    ask: 'What are isotopes?',
+    essay: 'Isotopes are atoms of the same element with the same number of protons but different numbers of neutrons; the atomic number is the number of protons.',
   },
 };
 
@@ -79,7 +79,7 @@ async function session(name, viewport, lang) {
   await shot('02-materials');
 
   await view('ask');
-  await page.fill('.askbar input', lang === 'vi' ? 'Trường hợp xấu nhất của sắp xếp nhanh là gì?' : 'sắp xếp nhanh trường hợp xấu nhất');
+  await page.fill('.askbar input', 'What is the worst case of quicksort?');
   await page.keyboard.press('Enter');
   await page.waitForSelector('.sources-grid');
   await page.waitForTimeout(400);
@@ -89,7 +89,7 @@ async function session(name, viewport, lang) {
   await page.waitForTimeout(1000);
   await shot('04-source-page');
   await page.keyboard.press('Escape');
-  await page.fill('.askbar input', lang === 'vi' ? 'Thủ đô của nước Pháp là gì?' : 'What is the capital of France?');
+  await page.fill('.askbar input', 'What is the capital of France?');
   await page.keyboard.press('Enter');
   await page.waitForTimeout(500);
   await shot('05-ask-refuses');
@@ -150,7 +150,7 @@ async function compactSession(name, viewport, lang) {
 
   await page.goto(`${BASE}?lang=${lang}&view=ask`);
   await waitReady(page, lang);
-  await page.fill('.askbar input', lang === 'vi' ? 'Trường hợp xấu nhất của sắp xếp nhanh là gì?' : 'sắp xếp nhanh trường hợp xấu nhất');
+  await page.fill('.askbar input', 'What is the worst case of quicksort?');
   await page.keyboard.press('Enter');
   await page.waitForSelector('.sources-grid');
   await page.waitForTimeout(400);
@@ -166,7 +166,7 @@ async function compactSession(name, viewport, lang) {
   await ctx.close();
 }
 
-async function themeSession(name, viewport, theme, lang = 'vi') {
+async function themeSession(name, viewport, theme, lang = 'en') {
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: 2, reducedMotion: 'reduce' });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
@@ -189,7 +189,7 @@ async function themeSession(name, viewport, theme, lang = 'vi') {
   await shot('01-home');
 
   await view('ask');
-  await page.fill('.askbar input', lang === 'vi' ? 'Trường hợp xấu nhất của sắp xếp nhanh là gì?' : 'sắp xếp nhanh trường hợp xấu nhất');
+  await page.fill('.askbar input', 'What is the worst case of quicksort?');
   await page.keyboard.press('Enter');
   await page.waitForSelector('.sources-grid');
   await page.waitForTimeout(400);
@@ -326,15 +326,14 @@ if (EXTRA_LANGS.length || THEMES.length || COURSES.length) {
     await compactSession(`mobile-${lang}`, { width: 390, height: 844 }, lang);
   }
   for (const theme of THEMES) {
-    await themeSession(`theme-${theme}`, { width: 1440, height: 900 }, theme, process.env.THEME_LANG ?? 'vi');
+    await themeSession(`theme-${theme}`, { width: 1440, height: 900 }, theme, process.env.THEME_LANG ?? 'en');
     if (theme === 'dark') {
-      await themeSession('theme-dark-mobile', { width: 390, height: 844 }, 'dark', process.env.THEME_LANG ?? 'vi');
+      await themeSession('theme-dark-mobile', { width: 390, height: 844 }, 'dark', process.env.THEME_LANG ?? 'en');
     }
   }
 } else {
-  await session('desktop-vi', { width: 1440, height: 900 }, 'vi');
   await session('desktop-en', { width: 1440, height: 900 }, 'en');
-  await session('mobile-vi', { width: 390, height: 844 }, 'vi');
+  await session('mobile-en', { width: 390, height: 844 }, 'en');
 }
 
 await browser.close();

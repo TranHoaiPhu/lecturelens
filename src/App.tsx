@@ -142,7 +142,7 @@ export default function App() {
     [docs, docsApi, progress.attempts.length, progress.cards.length, progress.exams.length, setProgress, settings.courseName, settings.lang, t, updateSettings],
   );
 
-  // ?sample=1 loads dsa-vi; ?sample=<id> loads that sample course (for judges / demo links)
+  // ?sample=1 loads dsa-en; ?sample=<id> loads that sample course (for judges / demo links)
   const urlHandled = useRef(false);
   useEffect(() => {
     if (!docsApi.ready || urlHandled.current) return;

@@ -24,12 +24,18 @@ export interface SampleCourse {
 }
 
 export const SAMPLE_COURSES = rawCourses as SampleCourse[];
-export const DEFAULT_SAMPLE_COURSE_ID = 'dsa-vi';
+export const DEFAULT_SAMPLE_COURSE_ID = 'dsa-en'
+
+/** Retired sample course ids (old links, stored settings) and the English course that replaced them. */
+export const LEGACY_COURSE_IDS: Record<string, string> = {
+  'dsa-vi': 'dsa-en',
+  'quimica-es': 'chemistry-en',
+};
 export const MIT_LICENSE_URL = 'https://opensource.org/license/mit';
 
 export function getSampleCourse(id?: string | null): SampleCourse | undefined {
   if (!id) return undefined;
-  return SAMPLE_COURSES.find((c) => c.id === id);
+  return SAMPLE_COURSES.find((c) => c.id === (LEGACY_COURSE_IDS[id] ?? id));
 }
 
 /** Resolve course display name in the current UI language, falling back to English. */
@@ -37,7 +43,7 @@ export function courseDisplayName(course: SampleCourse, uiLang: string): string 
   return course.name[uiLang] ?? course.name.en ?? Object.values(course.name)[0] ?? course.id;
 }
 
-/** Resolve `?sample=1` (legacy dsa-vi) or `?sample=<id>` to a sample course. */
+/** Resolve `?sample=1` (the default English course) or `?sample=<id>` to a sample course. */
 export function resolveSampleParam(param: string | null): SampleCourse | undefined {
   if (!param) return undefined;
   if (param === '1') return getSampleCourse(DEFAULT_SAMPLE_COURSE_ID);
@@ -74,7 +80,7 @@ export function docAttribution(doc: DocRec): DocAttribution | null {
       licenseUrl: course.licenseUrl,
     };
   }
-  // dsa-vi lectures and all sample exams were written by the LectureLens team (MIT)
+  // dsa-en lectures and all sample exams were written by the LectureLens team (MIT)
   return {
     course,
     isOriginal: true,

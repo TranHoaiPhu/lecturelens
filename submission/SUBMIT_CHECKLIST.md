@@ -10,7 +10,7 @@ Deadline: **the Devpost page shows Dec 25, 2026, 5:00 pm EST (Dec 26, 05:00 ICT)
    - Paste the sections from `DEVPOST.md` (inspiration, what it does, how we built it, challenges, accomplishments, what we learned, what's next, and **AI tools used**).
    - "Try it out" links: the live demo and the GitHub repo.
    - Video: the YouTube link.
-   - Image gallery: upload `screenshots/course-biology-en-00-onboarding-picker.png`, `desktop-vi-12-home-after-practice.png`, `desktop-vi-03-ask.png`, `course-biology-en-03-ask.png`, `desktop-vi-08-exam-graded.png`, `theme-dark-01-home.png`, `desktop-ja-01-home.png`, `course-quimica-es-05-exam.png` and `mobile-vi-12-home-after-practice.png` (3:2 crops look best).
+   - Image gallery: upload the 9 numbered 1800×1200 JPEGs from `gallery-3x2-en/` (built from `screenshots/course-biology-en-00-onboarding-picker.png`, `desktop-en-03-ask.png`, `course-chemistry-en-03-ask.png`, `desktop-en-08-exam-graded.png`, `desktop-en-12-home-after-practice.png`, `theme-dark-01-home.png`, `desktop-ja-01-home.png`, `course-chemistry-en-05-exam.png` and `mobile-en-12-home-after-practice.png`) (3:2 crops look best).
    - Built with: react, typescript, vite, transformers.js, onnxruntime-web, multilingual-e5, pdf.js, bm25, indexeddb, gemini (optional), github-pages.
    - Mark yourself as a first-time hacker if Devpost asks, for Best Beginner.
 5. **Submit** before the cutoff, then re-open the project page and check that all links work.

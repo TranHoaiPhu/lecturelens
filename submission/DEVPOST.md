@@ -1,9 +1,9 @@
 # LectureLens: study from your own lectures, with every answer cited
 
-**Tagline:** A grounded study agent for Vietnamese university courses. It answers from your own lecture PDFs with page citations, writes practice exams in your course's style, and tracks your weak topics.
+**Tagline:** Study from your own lecture PDFs, in any language. A grounded study agent that answers from your own lecture PDFs with page citations, writes practice exams in your course's style, and tracks your weak topics.
 
 **Links**
-- Live demo (no sign-up, no key): https://tranhoaiphu.github.io/lecturelens/?sample=1
+- Live demo (no sign-up, no key, English sample course): https://tranhoaiphu.github.io/lecturelens/?sample=1
 - Source code: https://github.com/TranHoaiPhu/lecturelens
 - Demo video: _(YouTube link, to be added)_
 
@@ -21,8 +21,8 @@ I wanted a study tool that treats the student's own course materials as the only
 
 LectureLens is a study agent that runs entirely in the browser. You add your lecture PDFs, slides and a past exam, and then:
 
-1. **Ask with citations, in any language.** Ask in Vietnamese (with or without diacritics), English, Spanish and more. An **on-device multilingual AI model** matches meaning, not just words, so an English question finds the answer in Vietnamese lecture notes and vice versa. You get an answer made of sentences quoted from your files, each tagged with document, **page number** and section. Click a citation and the original PDF page opens with the sentence highlighted. If your materials don't cover the question (for example "What is the capital of France?"), LectureLens refuses and shows the closest passages instead.
-2. **Practise in your course's exam style.** LectureLens reads your past exam and learns its format: how many multiple-choice, true/false and written questions it has, the points per question, the time limit, the section names ("Phần I. Trắc nghiệm") and the verbs used in essay prompts ("Trình bày", "So sánh"). It then generates a new exam in that format from your lecture content. Every question links to the sentence it was built from.
+1. **Ask with citations, in any language.** Ask in English, Vietnamese (with or without diacritics), Spanish and more. An **on-device multilingual AI model** matches meaning, not just words, so a question in one language can find the answer in lecture notes written in another. You get an answer made of sentences quoted from your files, each tagged with document, **page number** and section. Click a citation and the original PDF page opens with the sentence highlighted. If your materials don't cover the question (for example "What is the capital of France?"), LectureLens refuses and shows the closest passages instead.
+2. **Practise in your course's exam style.** LectureLens reads your past exam and learns its format: how many multiple-choice, true/false and written questions it has, the points per question, the time limit, the section names ("Part I. Multiple choice") and the verbs used in essay prompts ("Explain", "Compare"). It also reads Vietnamese and Spanish exam formats. It then generates a new exam in that format from your lecture content. Every question links to the sentence it was built from.
 3. **Get graded.** Multiple-choice and true/false answers are graded exactly. Written answers are graded on coverage of key ideas. You see which ideas you hit and missed, plus a model answer quoted from the lecture.
 4. **See your weak topics.** Each lecture section becomes a tile on a topic map, coloured by mastery: not practised, weak, improving, or solid. One click builds an exam focused on that section.
 5. **Remember it.** Missed questions go into a spaced-repetition deck (SM-2) automatically. You can also build flashcards from the definitions in your lectures.
@@ -40,8 +40,8 @@ The interface comes in **9 languages** (English, Tiếng Việt, Español, Fran�
 - **Learner model:** per-topic mastery is a recency-weighted Beta posterior, and review scheduling uses SM-2.
 - **Optional LLM layer:** a pluggable provider interface. If the student pastes **their own** Gemini API key (stored only in their browser), Gemini paraphrases answers using only the numbered passages. The app parses its `[n]` citations and drops any that don't match a provided passage. If the model cites nothing, the app falls back to the extractive answer. The same key enables OCR of photographed handwritten notes. Without a key, everything above still works offline at zero cost.
 - **Internationalisation and themes:** one JSON file per locale with typed templates and plural rules; non-default locales are lazy-loaded. Themes are CSS design tokens, applied before first paint (no flash), with automated WCAG contrast checks for every theme.
-- **Quality:** 114 automated tests (Vitest), including locale parity, theme contrast, a mocked embedder for hybrid ranking and cross-language refusal, and per-course pipeline tests. They cover PDF extraction, retrieval on a gold set of Vietnamese questions, verbatim citations and correct page numbers, refusal of off-topic questions, exam-style learning, question validity, reproducibility, weak-topic targeting, grading, SM-2 and the LLM citation guard.
-- **Sample courses:** to let judges try it instantly, I wrote an original Vietnamese mini-course on *Data Structures and Algorithms* (three lectures and a sample midterm). I added four international courses made of openly licensed Wikipedia excerpts (CC BY-SA 4.0, each linked to the exact article revision), with sample exams I wrote. All are rendered to real PDFs and go through the same pipeline as a user upload.
+- **Quality:** 119 automated tests (Vitest), including locale parity, theme contrast, a mocked embedder for hybrid ranking and cross-language refusal, and per-course pipeline tests. They cover PDF extraction, retrieval on a gold set of Vietnamese questions, verbatim citations and correct page numbers, refusal of off-topic questions, exam-style learning, question validity, reproducibility, weak-topic targeting, grading, SM-2 and the LLM citation guard.
+- **Sample courses:** to let judges try it instantly, I wrote an original English mini-course on *Data Structures and Algorithms* (three lectures and a sample midterm). I added four more courses (Biology, Physics, Economics, General Chemistry) made of openly licensed Wikipedia excerpts (CC BY-SA 4.0, each linked to the exact article revision), with sample exams I wrote. All are rendered to real PDFs and go through the same pipeline as a user upload.
 
 ## Challenges we ran into
 
@@ -76,7 +76,7 @@ The interface comes in **9 languages** (English, Tiếng Việt, Español, Fran�
 Disclosed as required by the SLAY HACKS rules.
 
 **During development**
-- **Grok Bot** (AI coding assistant) helped write and refactor the TypeScript code, the tests, the CSS, the original Vietnamese sample lecture notes, and drafts of this write-up and the demo script. I directed the product and design, reviewed the output, and tested the app.
+- **Grok Bot** (AI coding assistant) helped write and refactor the TypeScript code, the tests, the CSS, the original sample lecture notes, and drafts of this write-up and the demo script. I directed the product and design, reviewed the output, and tested the app.
 - **Antigravity CLI (`agy`)** with the **modern-web-guidance** plugin built large parts of the app from briefs I wrote with Grok Bot: the visual redesign (round 2), and in round 3 the on-device semantic search, the 9-language i18n system, the theme system and the course picker with English/Spanish exam support, run as four parallel tasks. Round 2 covered the Home dashboard with progress rings, the four-tab navigation, the illustrated onboarding and empty states, and the `<dialog>` source viewer. It worked from a design brief based on my research (`submission/DESIGN_BRIEF.md`). Grok Bot reviewed, merged and tested every diff, ported translations, and fixed the problems it found.
 - **Translations** of the UI into es, fr, ja, ko, zh-CN, hi and id were machine-written by agy and Grok Bot.
 - **Image generation** (through Grok Bot) made the original flat illustrations in `public/illustrations/`.
@@ -88,7 +88,7 @@ Disclosed as required by the SLAY HACKS rules.
 
 **Libraries:** React, lucide-react (icons), transformers.js / onnxruntime-web, Vite, TypeScript, pdf.js (`pdfjs-dist`), idb-keyval, Vitest, Playwright (screenshots and rendering the sample PDFs), marked (sample PDFs), and the Be Vietnam Pro and Source Serif 4 fonts (SIL OFL, via Fontsource).
 
-**Data:** the Vietnamese sample course and all sample exams were written for this project (MIT). The four international courses are excerpts from Wikipedia (English and Spanish), by Wikipedia contributors, under CC BY-SA 4.0. Each source is linked to its permanent revision in the app (Materials, Settings → About & Credits) and in the README. Changes: sections selected, headings renumbered, math markup removed. MIT OpenCourseWare is not used.
+**Data:** the Data Structures and Algorithms sample course and all sample exams were written for this project (MIT), in English. The other four courses are excerpts from English Wikipedia, by Wikipedia contributors, under CC BY-SA 4.0. Each source is linked to its permanent revision in the app (Materials, Settings → About & Credits) and in the README. Changes: sections selected, headings renumbered, math markup removed. MIT OpenCourseWare is not used.
 
 ## Responsible use and limitations
 
